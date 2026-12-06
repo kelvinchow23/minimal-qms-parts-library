@@ -1,0 +1,13 @@
+PN,Description,Qty per unit,Qty,Supplier,Supplier PN,Unit cost,Currency,Unit cost (CAD),Extended (CAD),Price date,Link
+ECM-0001,"Sensor board, BME280 temperature/humidity/pressure, Qwiic",1,1,Mouser,474-SEN-15440,24.41,CAD,24.41,24.41,2026-11-30,https://www.mouser.ca/ProductDetail/474-SEN-15440
+ECM-0002,"Sensor board, SGP40 VOC, STEMMA QT/Qwiic",1,1,Mouser,485-4829,21.53,CAD,21.53,21.53,2026-11-30,https://www.mouser.ca/ProductDetail/485-4829
+ECM-0003,"Adapter board, Qwiic SHIM for Raspberry Pi GPIO, push-fit",1,1,Mouser,474-DEV-15794,2.81,CAD,2.81,2.81,2026-11-30,https://www.mouser.ca/ProductDetail/474-DEV-15794
+ECM-0004,"Single-board computer, Raspberry Pi Zero 2 W, pre-soldered GPIO header",1,1,PiShop,112-1,25.95,CAD,25.95,25.95,2026-11-30,https://www.pishop.ca/product/raspberry-pi-zero-2-w-with-header/
+ECP-0001,"Wall power supply, 5.1 V 2.5 A, USB Micro-B, 100-240 VAC, UL listed",1,1,PiShop,1260,9.95,CAD,9.95,9.95,2026-11-30,https://www.pishop.ca/product/wall-adapter-power-supply-5-25v-dc-2-4a-usb-micro-b/
+ECW-0001,"Cable, Qwiic/STEMMA QT (JST SH 4-pin), 100 mm",2,2,Mouser,485-4210,1.37,CAD,1.37,2.74,2026-11-30,https://www.mouser.ca/ProductDetail/485-4210
+ECX-0001,"Memory card, microSDXC 64 GB A2, SanDisk Extreme PRO",1,1,Amazon.ca,B09X7BYSFG,51.53,CAD,51.53,51.53,2026-11-30,https://www.amazon.ca/dp/B09X7BYSFG
+HWB-0036,"Screw, M2 x 5 mm, pan head Phillips, black nylon",8,8,McMaster-Carr,92492A702,0.1073,USD,0.1542,1.23,2026-11-30,https://www.mcmaster.com/92492A702/
+HWN-0006,"Heat-set insert, M2, brass",10,10,DigiKey,2254-M20X100C-ND,0.3556,CAD,0.3556,3.56,2026-11-30,https://www.digikey.ca/en/products/detail/tri-star-industries-inc/M20X100C/14205386
+LSN-0001,"Housing base, 3D printed",1,1,(made in-house),,,,,,,
+LSN-0002,"Housing lid, 3D printed",1,1,(made in-house),,,,,,,
+TOTAL,LSN-A-0001 x 1,,,,,,CAD,,143.71,2026-11-30,

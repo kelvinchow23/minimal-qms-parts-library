@@ -32,7 +32,7 @@ import sys
 from collections import defaultdict
 from datetime import date
 
-from lib import ROOT, load_parts, load_product_parts, parts_by_pn, price_on_request, read_bom, read_csv
+from lib import ROOT, load_parts, product_repo_of, load_product_parts, parts_by_pn, price_on_request, read_bom, read_csv
 from requisition import STALE_DAYS, expand
 
 RATES = os.path.join(ROOT, "rates.csv")
@@ -59,7 +59,7 @@ def main(argv):
         print(__doc__)
         return 1
     bom_path, top, units = pos[0], pos[1], int(pos[2])
-    repo = opts["repo"] or os.path.dirname(os.path.dirname(os.path.abspath(bom_path)))
+    repo = opts["repo"] or product_repo_of(bom_path)
     parts = parts_by_pn(load_parts() + load_product_parts(repo))
     bom = defaultdict(list)
     for parent, lines in read_bom(bom_path).items():
