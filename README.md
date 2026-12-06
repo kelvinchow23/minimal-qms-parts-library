@@ -52,10 +52,17 @@ One file per prefix, like one tab per prefix in a workbook. Every file has the s
 `pn, description, class, manufacturer, manufacturer_pn, supplier, supplier_pn, link,
 unit_price, pack_qty, currency, price_date, model, model_source, alternates, notes`
 
-OTS parts have no lifecycle: a part in the library is available to use. A part that should
-no longer be used stays in the library (PNs are never deleted or reused) with notes that start
-with `Obsolete`, e.g. `Obsolete: discontinued; use HWB-0012`. The site marks it, and
-`requisition.py` warns when one is ordered.
+OTS parts have no lifecycle: a part in the library is available to use.
+
+**A part number is never deleted and never reused.** A part that should no longer be used
+stays in the library, and its notes start with `Obsolete:` and the reason: it is a bad part, it
+is no longer sold, its supplier is no longer approved, or another part replaces it, e.g.
+`Obsolete: discontinued; use HWB-0012`. The site marks it, and `requisition.py` warns when one
+is ordered. `check.py` fails when a part number that is on `main` is missing, or when an
+obsolete part gives no reason.
+
+Because nothing is ever removed, the library has no releases or tags: every project uses it
+as it is on `main`, whichever minimalQMS release the project runs under.
 
 **One value per column.** The purchasing columns have the same names and order as the
 product BOM template (`02_design/build_document/bom.csv`), so a library row copies into a

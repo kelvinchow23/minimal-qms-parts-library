@@ -107,6 +107,9 @@ def check_text(r, code, where, errors):
     d, n = r.get("description", ""), r.get("notes", "")
     if "\n" in d or "\n" in n:
         errors.append(f"{where}: description and notes are one line")
+    if n.strip().lower().startswith("obsolete") and not re.match(r"Obsolete: \S.{7,}", n.strip()):
+        errors.append(f"{where}: an obsolete part says why: 'Obsolete: <reason>' (a bad part, no longer sold, "
+                      "supplier not approved, replaced by <PN>)")
     if code in FASTENER_PREFIXES and d:
         segs = d.split(", ")
         if len(segs) < 3 or not THREAD_RE.fullmatch(segs[1]) or not MATERIAL_RE.search(segs[-1]):
@@ -260,9 +263,38 @@ def check_product(repo, errors):
     return len(seen)
 
 
+def check_never_deleted(errors):
+    """A part number is never deleted (SOP-002 section 3): every PN on the main branch is still in the library.
+    A part that is no longer to be used is marked obsolete, with the reason, and stays. Checked against
+    origin/main where git and that branch are available; skipped, with a note, where they are not."""
+    import subprocess
+    for root, label in ((ROOT, "parts library"), (os.path.dirname(parts_dir(True)), "private parts library")):
+        if not os.path.isdir(os.path.join(root, "parts")):
+            continue
+        def git(*a):
+            return subprocess.run(("git", "-C", root) + a, capture_output=True, text=True, encoding="utf-8")
+        ls = git("ls-tree", "--name-only", "origin/main", "parts/")
+        if ls.returncode:
+            print(f"note: {label}: no origin/main to compare with; the never-deleted check was skipped")
+            continue
+        for name in ls.stdout.split():
+            if not name.endswith(".csv"):
+                continue
+            was = {l.split(",", 1)[0].strip('"') for l in git("show", f"origin/main:{name}").stdout.splitlines()[1:] if l.strip()}
+            path = os.path.join(root, name)
+            now = set()
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    now = {l.split(",", 1)[0].strip('"') for l in f.read().splitlines()[1:] if l.strip()}
+            for pn in sorted(was - now):
+                errors.append(f"{label}: {pn} was deleted. A part number is never deleted: put the line back and start "
+                              "its notes with 'Obsolete: <reason>'")
+
+
 def main(argv):
     errors = []
     n = check_library(errors)
+    check_never_deleted(errors)
     msg = f"{n} library parts"
     if "--repo" in argv:
         repo = argv[argv.index("--repo") + 1]
