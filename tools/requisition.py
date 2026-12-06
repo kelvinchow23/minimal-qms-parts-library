@@ -9,7 +9,7 @@ Usage:
 BOM.csv is a product repo's BOM: a build document's bom.csv (02_design/<assembly>/bom.csv) or an
 older master bom.csv (parent_pn, parent_rev, pn, qty, ...). Parts are looked
 up in this library (OTS, parts/CCC.csv) and in the product repo's 03_build_package/parts.csv (custom). The
-product repo defaults to the folder above the BOM's folder. The BOM is expanded from TOP_PN,
+product repo defaults to the folder that holds the BOM's 02_design/ (found from the BOM's path). The BOM is expanded from TOP_PN,
 multiplying quantities through sub-assemblies:
   - a PN with a supplier is ordered as one item (even if it has a BOM, e.g. a PCB ordered
     already assembled);
@@ -55,7 +55,7 @@ import sys
 from collections import defaultdict
 from datetime import date
 
-from lib import is_obsolete, load_parts, price_on_request, load_product_parts, parts_by_pn, read_bom, read_csv
+from lib import is_obsolete, load_parts, product_repo_of, price_on_request, load_product_parts, parts_by_pn, read_bom, read_csv
 
 HEADER = ["Item Name", "Prod No", "# of Items", "Price (Before Tax - Original Currency)", "Item Link", "Notes"]
 STALE_DAYS = 90
@@ -202,7 +202,7 @@ def main(argv):
         print(__doc__)
         return 1
     bom_path, top, units = pos[0], pos[1], int(pos[2])
-    repo = opts["repo"] or os.path.dirname(os.path.dirname(os.path.abspath(bom_path)))
+    repo = opts["repo"] or product_repo_of(bom_path)
     parts = parts_by_pn(load_parts() + load_product_parts(repo))
     bom = defaultdict(list)
     for parent, lines in read_bom(bom_path).items():
