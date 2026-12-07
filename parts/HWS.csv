@@ -1,4 +1,4 @@
 pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
 HWS-0001,"Standoff, M4 x 40 mm, female-female, 6 mm hex, aluminum",B,,,McMaster-Carr,95947A071,https://www.mcmaster.com/95947A071/,1.49,1,USD,2026-12-05,,,,
 HWS-0002,"Standoff, M4 x 40 mm, male-female, 8 mm hex, aluminum",B,,,McMaster-Carr,98952A448,https://www.mcmaster.com/98952A448/,3.08,1,USD,2026-12-05,,,,Male thread 10 mm long
-HWS-0003,"Spacer, unthreaded, for 1/4 in (M6) screw, 1/2 in OD, 1/4 in long, nylon",B,,,McMaster-Carr,94639A569,https://www.mcmaster.com/94639A569/,0.092,100,USD,2026-12-06,,,,ID 0.260 in
+HWS-0003,"Spacer, M6, unthreaded, 1/2 in OD x 1/4 in long, nylon",B,,,McMaster-Carr,94639A569,https://www.mcmaster.com/94639A569/,0.092,100,USD,2026-12-06,,,,ID 0.260 in
