@@ -1,2 +1,3 @@
 pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
-ECX-0001,"Memory card, microSDXC 64 GB A2, SanDisk Extreme PRO",B,SanDisk,SDSQXCU-064G-GN6MA,Amazon.ca,B09X7BYSFG,https://www.amazon.ca/dp/B09X7BYSFG,51.53,1,CAD,2026-11-30,ghost,,,
+ECX-0001,"Memory card, microSD, 16 GB or larger, A1 or better",B,SanDisk,SDSQXCU-064G-GN6MA,Amazon.ca,B09X7BYSFG,https://www.amazon.ca/dp/B09X7BYSFG,51.53,1,CAD,2026-11-30,ghost,,,"Any card to the description. Listed: SanDisk Extreme PRO 64 GB A2; a smaller card costs much less."
+ECX-0002,"Microswitch, SS series, pin plunger, SPDT 5 A, quick-connect 2.8 mm tabs",A,Aratas (Omron),SS-5T,Mouser,653-SS-5T,https://www.mouser.ca/ProductDetail/653-SS-5T,4.29,1,CAD,2026-12-05,,,,
