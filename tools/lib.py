@@ -11,6 +11,21 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def product_repo_of(bom_path):
+    """The product repo a BOM belongs to: the nearest folder above it that holds 02_design/ or
+    03_build_package/ (a build document's BOM is 02_design/<folder>/bom.csv). Falls back to the
+    folder above the BOM's folder, for an older master bom.csv."""
+    start = os.path.dirname(os.path.abspath(bom_path))
+    d = start
+    while True:
+        if os.path.isdir(os.path.join(d, "02_design")) or os.path.isdir(os.path.join(d, "03_build_package")):
+            return d
+        up = os.path.dirname(d)
+        if up == d:
+            return os.path.dirname(start)
+        d = up
 PARTS_DIR = os.path.join(ROOT, "parts")
 CATEGORIES = os.path.join(ROOT, "categories.csv")
 PROJECTS = os.path.join(ROOT, "projects.csv")
