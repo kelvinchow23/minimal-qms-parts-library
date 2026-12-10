@@ -6,4 +6,4 @@ ECM-0004,"Single-board computer, Raspberry Pi Zero 2 W, pre-soldered GPIO header
 ECM-0005,"Sensor board, AS5600 magnetic angle, STEMMA QT/Qwiic",A,Adafruit,6357,Mouser,485-6357,https://www.mouser.ca/ProductDetail/485-6357,8.57,1,CAD,2026-11-30,supplier,https://github.com/adafruit/Adafruit_CAD_Parts,,
 ECM-0006,"Single-board computer, Raspberry Pi 5, 8 GB",A,Raspberry Pi,SC1112,PiShop,8GB-9028,https://www.pishop.ca/product/raspberry-pi-5-8gb/,249.50,1,CAD,2026-12-05,supplier,https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip,,
 ECM-0007,"Adapter board, Qwiic pHAT v2.0 for Raspberry Pi GPIO",B,SparkFun,DEV-15945,DigiKey,DEV-15945,https://www.digikey.ca/en/products/detail/sparkfun-electronics/15945/11570526,,1,,,,,,
-ECM-0008,"Stepper motor controller, USB, 8.5-45 V, 1.5 A per phase, connectors not soldered",A,Pololu,3131,Pololu,3131,https://www.pololu.com/product/3131,42.95,1,USD,2026-12-10,,,,
+ECM-0008,"Stepper motor controller, USB, 8.5-45 V, 1.5 A per phase, connectors not soldered",A,Pololu,3131,Pololu,3131,https://www.pololu.com/product/3131,42.95,1,USD,2026-12-10,supplier,https://www.pololu.com/product/3131,,
