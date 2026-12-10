@@ -13,3 +13,4 @@ ECE-0011,"Resistor, 10 kohm, 1 %, 0.1 W, 0603",B,UNI-ROYAL,0603WAF1002T5E,JLCPCB
 ECE-0012,"Resistor, 1 kohm, 1 %, 0.1 W, 0603",B,UNI-ROYAL,0603WAF1001T5E,JLCPCB,C21190,https://jlcpcb.com/parts/componentSearch?searchTxt=C21190,0.002,1,USD,2026-12-08,,,,JLCPCB Basic part
 ECE-0013,"Resistor, 4.7 ohm, 1 %, 0.1 W, 0603",B,UNI-ROYAL,0603WAF470KT5E,JLCPCB,C23164,https://jlcpcb.com/parts/componentSearch?searchTxt=C23164,0.0026,1,USD,2026-12-08,,,,JLCPCB Basic part
 ECE-0014,"LED, red, 630 nm, 0805",B,NATIONSTAR,NCD0805R1,JLCPCB,C84256,https://jlcpcb.com/parts/componentSearch?searchTxt=C84256,0.0135,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0015,"Sensor, barometric pressure 300-1250 hPa, I2C/I3C/SPI, LGA-10 2 x 2 mm",B,Bosch,BMP581,JLCPCB,C5362283,https://jlcpcb.com/parts/componentSearch?searchTxt=C5362283,2.8292,1,USD,2026-12-10,,,,JLCPCB Extended part; I2C 0x46 (SDO to GND) or 0x47
