@@ -1,2 +1,3 @@
 pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
 ECW-0001,"Cable, Qwiic/STEMMA QT (JST SH 4-pin), 100 mm",B,Adafruit,4210,Mouser,485-4210,https://www.mouser.ca/ProductDetail/485-4210,1.37,1,CAD,2026-11-30,ghost,,,
+ECW-0003,"Patch cable, Cat6, RJ45 male-male, 6 in (15 cm), snagless, black",B,Tripp Lite,N201-06N-BK,Mouser,545-N201-06N-BK,https://www.mouser.ca/ProductDetail/545-N201-06N-BK,5.54,1,CAD,2026-12-10,,,,
