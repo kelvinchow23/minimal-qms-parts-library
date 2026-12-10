@@ -213,10 +213,16 @@ def read_bom(path):
     return out
 
 
+def is_custom_category(cat):
+    """A BOM category of a custom item (SOP-002 section 9): 'Custom (part)', 'Custom (assembly)', or a custom circuit
+    board, 'PCBA' (ordered assembled) or 'PCB' (ordered bare)."""
+    return cat.startswith("Custom") or cat.strip() in ("PCBA", "PCB")
+
+
 def load_product_parts(repo):
     """Custom parts and assemblies of a product repo, or [] if it has none yet. From
     03_build_package/parts.csv when a repo still has one, else from its BOM sources: each
-    assembly, and every custom line (category 'Custom ...')."""
+    assembly, and every custom line (category 'Custom ...', or 'PCBA' or 'PCB' for a custom circuit board)."""
     path = product_parts_path(repo)
     if os.path.exists(path):
         return read_csv(path)
@@ -226,7 +232,7 @@ def load_product_parts(repo):
             if asm:
                 rows.setdefault(asm, {"pn": asm, "rev": "", "description": "assembly", "class": "A", "make": "assemble"})
             for ln in lines:
-                if ln.get("category", "").startswith("Custom"):
+                if is_custom_category(ln.get("category", "")):
                     rows.setdefault(ln["pn"], {"pn": ln["pn"], "rev": ln.get("rev", ""), "description": ln.get("description", ""),
                                                "class": ln.get("class", "A"), "make": ln.get("make") or "custom",
                                                "notes": ln.get("notes", "")})
