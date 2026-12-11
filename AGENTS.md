@@ -2,7 +2,13 @@
 
 Instructions for any AI agent working in this repo. `CLAUDE.md` imports this file.
 This repo follows [minimalQMS](https://github.com/kelvinchow23/minimal-qms-rulebook); its hard
-rules apply here (never commit to `main`, never merge or approve, never backdate).
+rules apply here (never merge or approve, never backdate), with one exception to "never commit to
+`main`": this library is a shared register, like a shared spreadsheet, so a new part, or a
+correction to a part's description or supplier data, is committed and pushed straight to `main`
+(minimalQMS SOP-002 section 5; playbook `purchasing` skill). Pull first, add it with
+`new_pn.py`, run `tools/check.py`, push at once. Never keep a new part number on a branch: the
+next branch cut from `main` takes the same number. Do not hold a part back because a product may
+not use it. Anything else (marking a part `Obsolete:`, tools, columns) goes on a branch and a PR.
 
 ## Related repos
 
@@ -69,7 +75,7 @@ names may differ from the GitHub names (e.g. `minimal-qms-rulebook` may be clone
 ## Typical requests
 
 - A "Part request" issue: read the links, choose the prefix, add the part with
-  `new_pn.py` on a branch, and open a PR that closes the issue.
+  `new_pn.py` straight on `main`, push, and close the issue with the commit.
 - "Add these parts from my Mouser cart": create one `new_pn.py` row per item, with
   supplier data and today's price.
 - "Make the order files for 3 photoreactors": run `requisition.py` on the product BOM and
