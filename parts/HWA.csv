@@ -1,2 +1,3 @@
 pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
 HWA-0001,"Threadlocker, Loctite 243, medium strength, 10 mL (0.34 fl oz)",B,,,McMaster-Carr,91458A115,https://www.mcmaster.com/91458A115/,18.42,1,USD,2026-12-06,ghost,,,
+HWA-0002,"Instant adhesive, cyanoacrylate, Loctite 401, 20 g",C,Loctite,40140,Amazon,B00JFLE196,https://www.amazon.ca/dp/B00JFLE196,,1,,,ghost,,,Lab stock. Bonds the encoder magnet to the motor shaft
