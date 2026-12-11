@@ -1,2 +1,3 @@
 pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
 ECW-0001,"Cable, Qwiic/STEMMA QT (JST SH 4-pin), 100 mm",B,Adafruit,4210,Mouser,485-4210,https://www.mouser.ca/ProductDetail/485-4210,1.37,1,CAD,2026-11-30,ghost,,,
+ECW-0002,"Cable, Qwiic/STEMMA QT (JST SH 4-pin), 50 mm",B,Adafruit,4399,DigiKey,1528-4399-ND,https://www.digikey.ca/en/products/result?keywords=1528-4399-ND,1.41,1,CAD,2026-12-08,,,,
