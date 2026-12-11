@@ -1,1 +1,16 @@
 pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
+ECE-0001,"Sensor, temperature and humidity, I2C 0x44, DFN-4 1.5 x 1.5 mm",B,Sensirion,SHT40-AD1B-R3,JLCPCB,C2848306,https://jlcpcb.com/parts/componentSearch?searchTxt=C2848306,1.8571,1,USD,2026-12-08,,,,JLCPCB Extended part
+ECE-0002,"Sensor, temperature and humidity, I2C 0x44-0x47, WSON-8 2.5 x 2.5 mm",B,Texas Instruments,HDC3020DEFR,JLCPCB,C7472806,https://jlcpcb.com/parts/componentSearch?searchTxt=C7472806,4.1699,1,USD,2026-12-08,,,,JLCPCB Extended part
+ECE-0003,"Sensor, barometric pressure 260-1260 hPa, I2C, HLGA-10 2 x 2 mm",B,STMicroelectronics,LPS22HHTR,JLCPCB,C2827824,https://jlcpcb.com/parts/componentSearch?searchTxt=C2827824,6.6794,1,USD,2026-12-08,,,,JLCPCB Extended part
+ECE-0004,"Sensor, VOC (metal oxide gas), I2C 0x59, DFN-6 2.44 x 2.44 mm",B,Sensirion,SGP40-D-R4,JLCPCB,C2874215,https://jlcpcb.com/parts/componentSearch?searchTxt=C2874215,6.917,1,USD,2026-12-08,,,,JLCPCB Extended part
+ECE-0005,"Sensor, gas, pressure, temperature and humidity, I2C/SPI, LGA-8 3 x 3 mm",B,Bosch Sensortec,BME688,JLCPCB,C3664478,https://jlcpcb.com/parts/componentSearch?searchTxt=C3664478,11.5196,1,USD,2026-12-08,,,,JLCPCB Extended part
+ECE-0006,"I2C multiplexer, 8 channels, TSSOP-24",B,Texas Instruments,TCA9548APWR,JLCPCB,C130026,https://jlcpcb.com/parts/componentSearch?searchTxt=C130026,0.8147,1,USD,2026-12-08,,,,JLCPCB Extended part
+ECE-0007,"EEPROM, 2 kbit, I2C, 2.5-5.5 V, SOIC-8",B,STMicroelectronics,M24C02-WMN6TP,JLCPCB,C7562,https://jlcpcb.com/parts/componentSearch?searchTxt=C7562,0.1297,1,USD,2026-12-08,,,,JLCPCB Preferred Extended part
+ECE-0008,"Capacitor, ceramic, 100 nF, 50 V, X7R, 0603",B,YAGEO,CC0603KRX7R9BB104,JLCPCB,C14663,https://jlcpcb.com/parts/componentSearch?searchTxt=C14663,0.0141,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0009,"Capacitor, ceramic, 1 uF, 50 V, X7R, 0805",B,Samsung Electro-Mechanics,CL21B105KBFNNNE,JLCPCB,C28323,https://jlcpcb.com/parts/componentSearch?searchTxt=C28323,0.051,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0010,"Resistor, 4.7 kohm, 1 %, 0.1 W, 0603",B,UNI-ROYAL,0603WAF4701T5E,JLCPCB,C23162,https://jlcpcb.com/parts/componentSearch?searchTxt=C23162,0.0028,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0011,"Resistor, 10 kohm, 1 %, 0.1 W, 0603",B,UNI-ROYAL,0603WAF1002T5E,JLCPCB,C25804,https://jlcpcb.com/parts/componentSearch?searchTxt=C25804,0.0052,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0012,"Resistor, 1 kohm, 1 %, 0.1 W, 0603",B,UNI-ROYAL,0603WAF1001T5E,JLCPCB,C21190,https://jlcpcb.com/parts/componentSearch?searchTxt=C21190,0.002,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0013,"Resistor, 4.7 ohm, 1 %, 0.1 W, 0603",B,UNI-ROYAL,0603WAF470KT5E,JLCPCB,C23164,https://jlcpcb.com/parts/componentSearch?searchTxt=C23164,0.0026,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0014,"LED, red, 630 nm, 0805",B,NATIONSTAR,NCD0805R1,JLCPCB,C84256,https://jlcpcb.com/parts/componentSearch?searchTxt=C84256,0.0135,1,USD,2026-12-08,,,,JLCPCB Basic part
+ECE-0015,"Sensor, barometric pressure 300-1250 hPa, I2C/I3C/SPI, LGA-10 2 x 2 mm",B,Bosch,BMP581,JLCPCB,C5362283,https://jlcpcb.com/parts/componentSearch?searchTxt=C5362283,2.8292,1,USD,2026-12-10,,,,JLCPCB Extended part; I2C 0x46 (SDO to GND) or 0x47

@@ -6,7 +6,7 @@ Off-the-shelf (OTS) parts and the naming registers for
 **Browse and search:** https://kelvinchow23.github.io/minimal-qms-parts-library/ — one tab per prefix,
 search across every field, flags prices older than 90 days. One value per column, matching
 the BOM template; fastener tabs add Thread / Type / Length filters. To add or change a part, use
-**Request a part** on the site (a GitHub issue that an agent turns into a reviewed PR).
+**Request a part** on the site (a GitHub issue that an agent adds straight to `main`).
 
 - **Off-the-shelf (OTS) parts only:** manufacturer, MPN, supplier, vendor number, link,
   pack size, and the last known price per piece with its date. Custom parts and assemblies live in the product repo that owns them.
