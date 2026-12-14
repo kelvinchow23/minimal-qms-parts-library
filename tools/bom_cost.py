@@ -16,8 +16,9 @@ The summary line states the cost per unit and the date of the oldest price used,
 The BOM is expanded from TOP_PN exactly as requisition.py does (a part with a supplier is
 one line, even if it has its own BOM; assemblies without a supplier are expanded; parts made
 in-house are listed with no cost). Costs are per piece, so packs do not affect them: 12
-screws cost 12 x unit_price, whatever the pack size. A part used as required (BOM quantity
-A/R: threadlocker, glue, cable ties) costs one pack for the whole build.
+screws cost 12 x the unit price (pack_price / pack_qty), whatever the pack size. A part used as
+required (BOM quantity A/R, or library pack_qty A/R: threadlocker, glue, tape) costs 0: a bit of
+glue is not counted in the BOM cost.
 
 Output columns (one value per cell, so it pastes cleanly into a spreadsheet):
   PN, Description, Qty per unit, Qty, Supplier, Supplier PN, Unit cost, Currency,
@@ -66,12 +67,12 @@ def main(argv):
     for parent, lines in read_bom(bom_path).items():
         bom[parent].extend(lines)
 
-    need, made = defaultdict(float), defaultdict(float)
+    need, made, as_required = defaultdict(float), defaultdict(float), set()
     top_part = parts.get(top)
     if top_part and top_part.get("supplier"):
         need[top] = units
     else:
-        expand(bom, parts, top, units, need, made)
+        expand(bom, parts, top, units, need, made, as_required=as_required)
 
     rates = {r["currency"]: r for r in read_csv(RATES)}
     today, warnings, rows, total, priced = date.today(), [], [], 0.0, True
@@ -80,6 +81,8 @@ def main(argv):
     for pn in sorted(set(need) | set(made)):
         p, qty = parts[pn], need.get(pn) or made.get(pn)
         cur, price = p.get("currency", ""), p.get("unit_price", "")
+        if pn in as_required or p.get("as_required") == "yes":
+            price = "0"   # used as required: not counted in the BOM cost
         unit = cad_unit = ext = None
         private = p.get("price_private") == "yes" or p.get("library") == "private"
         if pn in made:

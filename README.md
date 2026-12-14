@@ -89,7 +89,7 @@ thermal protector in place is B.
 One file per prefix, like one tab per prefix in a workbook. Every file has the same columns:
 
 `pn, description, class, match, manufacturer, manufacturer_pn, supplier, supplier_pn, link,
-unit_price, pack_qty, currency, price_date, model, model_source, alternates, notes`
+pack_price, pack_qty, currency, price_date, model, model_source, alternates, notes`
 
 **No cell is blank.** Where a column has nothing to say, it holds one of four words, so a
 reader can tell "deliberately empty" from "missing", and `check.py` fails on a blank:
@@ -98,7 +98,7 @@ reader can tell "deliberately empty" from "missing", and `check.py` fails on a b
 |---|---|---|
 | `none` | Nothing to say | `model`, `model_source`, `alternates`, `notes` |
 | `not given` | The supplier does not say | `manufacturer`, `manufacturer_pn` of a McMaster-Carr part |
-| `on request` | The price is not public (a quote); it is in the private library | `unit_price`, `currency`, `price_date` |
+| `on request` | The price is not public (a quote); it is in the private library | `pack_price`, `currency`, `price_date` |
 | `not checked` | Not looked up yet: look it up at the next order | a price, a supplier number, a model source |
 
 OTS parts have no lifecycle: a part in the library is available to use.
@@ -128,13 +128,15 @@ one value each, plus the worked-out `pack price`; `model` and `model_source` sho
     The site builds its Thread / Type / Length filters from this, and `check.py` enforces it.
   - Everything else: `Sensor board, BME280 temperature/humidity/pressure, Qwiic` ·
     `Cable, Qwiic/STEMMA QT (JST SH 4-pin), 100 mm`.
-- `unit_price` is the price of **one piece**; `pack_qty` is how many pieces you buy at once
-  (`1` if sold singly). A pack of 100 screws for 6.98 USD is `unit_price=0.0698`,
-  `pack_qty=100`. The site shows the pack price, `unit_price × pack_qty`, the price the
-  supplier shows.
-- In a product BOM, a part used as required (threadlocker, glue, cable ties) has the
-  quantity `A/R`. `requisition.py` orders one pack for the whole build when none is on hand,
-  and `bom_cost.py` costs one pack per build.
+- `pack_price` is what one orderable item costs, **as the supplier shows it**: a pack of 100
+  screws, a bottle, one board. `pack_qty` is how many pieces it holds (`1` if sold singly).
+  A pack of 100 screws for 6.98 USD is `pack_price=6.98`, `pack_qty=100`. The unit price is
+  worked out, never stored: `pack_price / pack_qty`. The site shows both, and adds
+  ", pack of 100" to the description.
+- A part **used as required** (threadlocker, glue, tape) has `pack_qty` `A/R`: it has no
+  pieces. Its unit price is **0**, so a bit of glue adds nothing to a BOM cost.
+  `requisition.py` still orders one when none is on hand. A product BOM line may also say
+  `A/R` as its quantity (e.g. cable ties used as needed): it is treated the same way.
 - `supplier_pn` is the supplier's own number. **McMaster-Carr parts have `manufacturer` and
   `manufacturer_pn` `not given`**: McMaster hides them, and `check.py` enforces this.
 - `model`: the part's 3D model in CAD, so a part is modelled once and reused in every
@@ -153,9 +155,11 @@ one value each, plus the worked-out `pack price`; `model` and `model_source` sho
 - `alternates`: approved drop-in MPNs for the part, `<manufacturer> <MPN>` separated by `; `
   or `none`. A BOM line with `match: mpn` may be bought as its MPN or any of these. Adding
   one is a design change: the approver decides it is a drop-in (minimalQMS SOP-002 section 4).
-- `notes`: only what a buyer needs that has no column (an alternate source, a certification,
-  "insulating"), one sentence under 120 characters. Never prices, dates, part numbers that
-  already have a column, or project decisions (those live in the product repo).
+- `notes`: **usually `none`.** Only what anyone buying the part needs and no column holds:
+  an option to choose when ordering ("choose the 8 mm shaft"), a rating or safety fact, why
+  it is obsolete. One sentence under 120 characters. **This is a public library**: never
+  stock on hand, where the lab bought it, which project uses it, stock problems at one
+  supplier, or prices and dates. Those belong in the product repo or the private library.
   `check.py` rejects long notes and notes with prices or dates.
 
 ## Private parts
@@ -170,9 +174,9 @@ the prefixes in this repo's `categories.csv`.
   Their numbers start at 5001 (`HWB-5001`); public numbers stay below 5000, so the two never
   collide. `python tools/new_pn.py CCC "description" --private` allocates one.
 - **Prices that are not public** (a quote, an institutional discount): the part stays public
-  with `unit_price`, `currency` and `price_date` `on request` and notes starting `Price on
+  with `pack_price`, `currency` and `price_date` `on request` and notes starting `Price on
   request: request a quote from the supplier`. The real price is a **price row** in the private library: the
-  same public PN, only `pn`, the price columns (`unit_price`, `pack_qty`, `currency`,
+  same public PN, only `pn`, the price columns (`pack_price`, `pack_qty`, `currency`,
   `price_date`) and `notes` naming where the price came from (e.g. `Airtable req 4243`), so
   anyone in the organization can find the quote. The tools use the private price over the
   public row.
@@ -199,9 +203,9 @@ link, unit_price, currency, price_date, notes`
 
 - `make`: `print`, `machine`, `fab` (made by an outside fabricator), `assemble`, …
 - `source`: where the design lives, e.g. `Fusion: Housing lid v12` or a KiCad path.
-- The purchasing columns match the OTS file (without `pack_qty`: a custom part is ordered
-  one piece per item), so custom parts bought from a fabricator (e.g. a PCB) appear on the
-  same upload files.
+- The purchasing columns match the OTS file, except that a custom part has `unit_price`
+  (it is ordered one piece per item, so there is no pack), so custom parts bought from a
+  fabricator (e.g. a PCB) appear on the same upload files.
 
 When generating an order, anything with a `supplier` is ordered as one item, even if it
 has its own BOM (e.g. a PCB ordered already assembled). Assemblies without a supplier are
@@ -213,9 +217,9 @@ Standard-library Python. Run from the repo root.
 
 ```bash
 # OTS part (prints the new PN)
-python tools/new_pn.py ECE "365 nm UV LED, 3535" class=A \
+python tools/new_pn.py ECE "365 nm UV LED, 3535" class=B \
     manufacturer=Lumileds manufacturer_pn=L1F3-U365200014000 supplier=Mouser \
-    supplier_pn=997-L1F3U36520001400 link=https://www.mouser.com/... unit_price=4.12 currency=CAD
+    supplier_pn=997-L1F3U36520001400 link=https://www.mouser.com/... pack_price=4.12 currency=CAD
 
 # custom part or assembly, written to the product repo's 03_build_package/parts.csv
 python tools/new_pn.py PRX "Housing lid" --repo ../photo-reactor make=print "source=Fusion: Housing lid v12"
