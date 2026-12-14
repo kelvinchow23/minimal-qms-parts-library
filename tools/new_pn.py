@@ -14,14 +14,14 @@ one number sequence per project, so PRX-0003 and PRX-A-0003 never mean different
 Examples:
     python tools/new_pn.py HWB "Screw, M3 x 8 mm, socket head cap, 18-8 stainless" class=C match=spec \\
         supplier=McMaster-Carr supplier_pn=91292A112 link=https://www.mcmaster.com/91292A112/ \\
-        unit_price=0.0985 pack_qty=100 currency=USD
+        pack_price=9.85 pack_qty=100 currency=USD
     python tools/new_pn.py PRX "Housing lid" --repo ../photo-reactor make=print \\
         "source=Fusion: Photoreactor/Housing lid v12"
     python tools/new_pn.py PRX "LED driver board, assembled" --repo ../photo-reactor --assembly \\
         make=fab supplier=JLCPCB link=https://jlcpcb.com
 
-unit_price is the price of one piece. For a part sold in packs, set pack_qty (pieces per
-pack, default 1). class is A (critical), B (key) or C (standard); match is mpn (this exact
+pack_price is the price of one orderable item as the supplier shows it; pack_qty is how many
+pieces it holds (default 1), or A/R for a part used as required (threadlocker, glue, tape). class is A (critical), B (key) or C (standard); match is mpn (this exact
 part) or spec (any part to the description); class A and B are always mpn. No cell is left
 blank: a column not given is filled with a word that says why (none, not given for a
 McMaster-Carr manufacturer, not checked for a price or number not looked up yet).
@@ -107,7 +107,7 @@ def main(argv):
             return 1
         pn = f"{code}-{num:04d}"
         row = {"class": cats[code]["typical_class"], "pack_qty": "1", "manufacturer": "not checked",
-               "manufacturer_pn": "not checked", "supplier_pn": "not checked", "unit_price": "not checked",
+               "manufacturer_pn": "not checked", "supplier_pn": "not checked", "pack_price": "not checked",
                "currency": "not checked", "price_date": "not checked", "model": "none",
                "model_source": "none", "alternates": "none", "notes": "none"}
     elif code in projs:
@@ -142,11 +142,11 @@ def main(argv):
             for k in ("manufacturer", "manufacturer_pn"):
                 if row[k] == "not checked":
                     row[k] = "not given"
-        if "unit_price" in fields and fields["unit_price"] not in ("not checked", "on request"):
+        if "pack_price" in fields and fields["pack_price"] not in ("not checked", "on request"):
             row.setdefault("currency", "not checked")
             if row.get("price_date") in (None, "", "not checked"):
                 row["price_date"] = date.today().isoformat()
-    elif row.get("unit_price") and not row.get("price_date"):
+    elif row.get("pack_price") and not row.get("price_date"):
         row["price_date"] = date.today().isoformat()
     write_csv(path, rows + [row], cols)
     print(pn)

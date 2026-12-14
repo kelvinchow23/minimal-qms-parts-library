@@ -31,17 +31,17 @@ def header(path):
         return f.readline().strip().split(",")
 
 
-def check_price(r, where, errors):
+def check_price(r, where, errors, key="unit_price"):
     r = unblank(r)
-    if r.get("unit_price"):
+    if r.get(key):
         try:
-            float(r["unit_price"])
+            float(r[key])
         except ValueError:
-            errors.append(f"{where}: unit_price must be a number")
+            errors.append(f"{where}: {key} must be a number")
         if not r.get("currency"):
-            errors.append(f"{where}: unit_price needs currency")
+            errors.append(f"{where}: {key} needs currency")
         if not r.get("price_date"):
-            errors.append(f"{where}: unit_price needs price_date")
+            errors.append(f"{where}: {key} needs price_date")
     if r.get("price_date"):
         try:
             if date.fromisoformat(r["price_date"]) > date.today():
@@ -155,11 +155,11 @@ def check_library(errors):
                 extra = [k for k in FIELDS if k not in ["pn", "notes"] + PRICE_FIELDS and r.get(k)]
                 if extra:
                     errors.append(f"{where}: a price row holds only pn, price columns and notes (not {extra})")
-                if not (r.get("unit_price") and r.get("currency") and r.get("price_date")):
-                    errors.append(f"{where}: a price row needs unit_price, currency and price_date")
+                if not (r.get("pack_price") and r.get("currency") and r.get("price_date")):
+                    errors.append(f"{where}: a price row needs pack_price, currency and price_date")
                 if not r.get("notes"):
                     errors.append(f"{where}: a price row's notes name the price's source (e.g. Airtable req 4243)")
-                check_price(r, where, errors)
+                check_price(r, where, errors, "pack_price")
                 continue
             all_rows.append(r)
             if not private:
@@ -190,25 +190,26 @@ def check_library(errors):
             if is_empty(r.get("supplier_pn")) and is_empty(r.get("manufacturer_pn")) and r.get("supplier_pn") != NOT_CHECKED:
                 errors.append(f"{where}: supplier_pn or manufacturer_pn is required")
             pq = r.get("pack_qty", "")
-            if not (pq.isdigit() and int(pq) >= 1):
-                errors.append(f"{where}: pack_qty must be a whole number, 1 or more")
+            if not (pq == "A/R" or (pq.isdigit() and int(pq) >= 1)):
+                errors.append(f"{where}: pack_qty must be a whole number, 1 or more, or A/R for a part used as "
+                              "required (threadlocker, glue, tape)")
             mcmaster = r.get("supplier", "").strip().lower() == "mcmaster-carr"
             if mcmaster and (r.get("manufacturer") != NOT_GIVEN or r.get("manufacturer_pn") != NOT_GIVEN):
                 errors.append(f"{where}: McMaster-Carr does not give the manufacturer: manufacturer and "
                               f"manufacturer_pn are '{NOT_GIVEN}'")
-            price_cells = [r.get(k) for k in ("unit_price", "currency", "price_date")]
+            price_cells = [r.get(k) for k in ("pack_price", "currency", "price_date")]
             for word in (ON_REQUEST, NOT_CHECKED):
                 if word in price_cells and any(c != word for c in price_cells):
-                    errors.append(f"{where}: unit_price, currency and price_date are all '{word}' or none is")
-            if (r.get("unit_price") == ON_REQUEST) != price_on_request(r):
-                errors.append(f"{where}: a price on request is 'on request' in unit_price and its notes start "
+                    errors.append(f"{where}: pack_price, currency and price_date are all '{word}' or none is")
+            if (r.get("pack_price") == ON_REQUEST) != price_on_request(r):
+                errors.append(f"{where}: a price on request is 'on request' in pack_price and its notes start "
                               "'Price on request'")
             check_text(r, code, where, errors)
-            check_price(r, where, errors)
+            check_price(r, where, errors, "pack_price")
             check_model(r, where, errors)
             check_alternates(r, where, errors)
     check_models({r["pn"]: r for r in all_rows}, errors)
-    check_rates({r.get("currency") for r in all_rows if not is_empty(r.get("unit_price"))}, errors)
+    check_rates({r.get("currency") for r in all_rows if not is_empty(r.get("pack_price"))}, errors)
     return len(seen)
 
 

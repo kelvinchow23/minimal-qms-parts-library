@@ -1,3 +1,3 @@
-pn,description,class,match,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
-HWW-0001,"Washer, M3, 18-8 stainless",C,spec,not given,not given,McMaster-Carr,93475A210,https://www.mcmaster.com/93475A210/,0.0289,100,USD,2026-11-30,supplier,https://www.mcmaster.com/93475A210/,none,none
-HWW-0002,"Washer, M4, 18-8 stainless",C,spec,not given,not given,McMaster-Carr,93475A230,https://www.mcmaster.com/93475A230/,0.0393,100,USD,2026-11-30,supplier,https://www.mcmaster.com/93475A230/,none,none
+pn,description,class,match,manufacturer,manufacturer_pn,supplier,supplier_pn,link,pack_price,pack_qty,currency,price_date,model,model_source,alternates,notes
+HWW-0001,"Washer, M3, 18-8 stainless",C,spec,not given,not given,McMaster-Carr,93475A210,https://www.mcmaster.com/93475A210/,2.89,100,USD,2026-11-30,supplier,https://www.mcmaster.com/93475A210/,none,none
+HWW-0002,"Washer, M4, 18-8 stainless",C,spec,not given,not given,McMaster-Carr,93475A230,https://www.mcmaster.com/93475A230/,3.93,100,USD,2026-11-30,supplier,https://www.mcmaster.com/93475A230/,none,none

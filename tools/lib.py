@@ -57,7 +57,7 @@ PN_RE = re.compile(r"^(?P<code>[A-Z]{3})-(?P<asm>A-)?(?P<num>\d{4})$")
 # empty" from "missing".
 FIELDS = [
     "pn", "description", "class", "match", "manufacturer", "manufacturer_pn", "supplier", "supplier_pn",
-    "link", "unit_price", "pack_qty", "currency", "price_date", "model", "model_source",
+    "link", "pack_price", "pack_qty", "currency", "price_date", "model", "model_source",
     "alternates", "notes",
 ]
 # class: what a wrong or fake part would cost (SOP-002 section 6).
@@ -99,11 +99,13 @@ MODEL_FIELDS = ["pn", "fusion_design", "fusion_link", "notes"]
 # Prices that must not be public: the public row says "on request" in unit_price, currency and
 # price_date, and its notes start "Price on request"; the real price is a price row in the
 # private library (same PN, price columns only, notes naming its source, e.g. "Airtable req 4243").
-PRICE_FIELDS = ["unit_price", "pack_qty", "currency", "price_date"]
+PRICE_FIELDS = ["pack_price", "pack_qty", "currency", "price_date"]
 # An obsolete OTS part stays in the library (PNs are never deleted or reused); its notes start
 # with "Obsolete", e.g. "Obsolete: discontinued; use HWB-0012".
-# unit_price is per piece; pack_qty is how many pieces one orderable item holds (1 if sold
-# singly). The price of one orderable item (the pack price) is unit_price x pack_qty.
+# pack_price is the price of one orderable item, as the supplier shows it (a pack of 100 screws, a
+# bottle of threadlocker, one board); pack_qty is how many pieces it holds (1 if sold singly), or
+# A/R for a part used as required, which has no pieces (threadlocker, glue, tape). The unit price
+# is worked out: pack_price / pack_qty, and 0 for an A/R part, so it adds nothing to a BOM cost.
 # Custom parts and assemblies in a product repo; the purchasing columns match FIELDS
 # (no pack_qty: a custom part is ordered one piece per item)
 CUSTOM_FIELDS = [
@@ -163,6 +165,32 @@ def is_as_required(qty):
     return (qty or "").strip().upper() == AS_REQUIRED
 
 
+def unit_price(pack_price, pack_qty):
+    """The price of one piece, as text: pack_price / pack_qty, "0" for a part used as required
+    (pack_qty A/R), or "" when the pack price is not known."""
+    if is_as_required(pack_qty):
+        return "0"
+    if is_empty(pack_price):
+        return ""
+    try:
+        v = float(pack_price) / int(pack_qty or 1)
+    except (ValueError, ZeroDivisionError):
+        return ""
+    return f"{v:.6f}".rstrip("0").rstrip(".")
+
+
+def with_prices(row):
+    """The row with 'unit_price' worked out and, for a part used as required, 'as_required' set
+    and pack_qty read as 1 (one bottle or roll is ordered at a time)."""
+    row = dict(row)
+    pq = row.get("pack_qty", "")
+    row["unit_price"] = unit_price(row.get("pack_price", ""), pq)
+    if is_as_required(pq):
+        row["as_required"] = "yes"
+        row["pack_qty"] = "1"
+    return row
+
+
 def is_obsolete(row):
     return row.get("notes", "").strip().lower().startswith("obsolete")
 
@@ -192,7 +220,7 @@ def load_parts(include_private=True, raw=False):
     'fusion_design' and 'fusion_link' (models.csv). The words written instead of blanks (none, not
     given, on request) are read as empty unless raw is true (the website shows them as written)."""
     rows = []
-    read = read_csv if raw else (lambda path: [unblank(r) for r in read_csv(path)])
+    read = read_csv if raw else (lambda path: [with_prices(unblank(r)) for r in read_csv(path)])
     for name in prefix_files(False):
         for r in read(os.path.join(PARTS_DIR, name)):
             r["library"] = "public"
@@ -205,6 +233,7 @@ def load_parts(include_private=True, raw=False):
                     target = public.get(r["pn"])
                     if target is not None:
                         target.update({k: r[k] for k in PRICE_FIELDS if r.get(k)})
+                        target.update(with_prices(target) if not raw else {})
                         target["price_private"] = "yes"
                         target["price_source"] = r.get("notes", "")
                 else:

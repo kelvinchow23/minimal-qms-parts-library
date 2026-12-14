@@ -49,7 +49,7 @@
   /* The table scrolls inside .wrap, which fills the window below the page header, so the
      page header and the column headings both stay in view. */
   .wrap { overflow: auto; max-height: calc(100vh - var(--wrap-top, 160px) - 16px); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-  table { border-collapse: collapse; width: 100%; min-width: 1880px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1500px; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--panel); position: sticky; top: 0;
        cursor: pointer; user-select: none; white-space: nowrap; }
@@ -70,7 +70,17 @@
   .onreq { color: var(--muted); font-style: italic; }
   .badge.obsolete { color: var(--muted); margin-left: 4px; }
   .badge.fusion { color: var(--accent); margin-left: 6px; text-decoration: none; }
-  .nomodel { color: var(--muted); }
+  .nomodel, .word { color: var(--muted); }
+  .letter { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; cursor: help; }
+  .cur { color: var(--muted); font-size: 11.5px; margin-left: 3px; }
+  #guide { max-width: 980px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+           padding: 8px 26px 26px; }
+  #guide h2 { font-size: 17px; margin: 22px 0 6px; } #guide h2:first-child { margin-top: 14px; }
+  #guide p { margin: 6px 0; } #guide dl { margin: 6px 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 16px; }
+  #guide dt { font-weight: 600; white-space: nowrap; } #guide dd { margin: 0; }
+  #guide table { min-width: 0; width: auto; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; }
+  #guide th { position: static; cursor: default; } #guide td, #guide th { padding: 5px 10px; }
+  #guide .lead { font-size: 15px; }
   mark { background: var(--accent-soft); color: inherit; border-radius: 2px; }
   .filters { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0 10px; }
   .fgroup { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -109,6 +119,7 @@
   <nav class="tabs" id="tabs"></nav>
 </header>
 <main>
+  <div id="guide" hidden></div>
   <div class="filters" id="filters" hidden></div>
   <div class="meta"><span id="count"></span><span id="built"></span></div>
   <div class="wrap">
@@ -128,9 +139,8 @@ const FAMILIES = { EC: "Electrical", HW: "Hardware" };
 const COLS = [
   ["pn", "PN"], ["description", "Description"], ["manufacturer", "Manufacturer"],
   ["manufacturer_pn", "Manufacturer PN"], ["supplier", "Supplier"], ["supplier_pn", "Supplier PN"],
-  ["unit_price", "Unit price", "num"], ["pack_qty", "Pack qty", "num"], ["pack_price", "Pack price", "num"],
-  ["currency", "Currency"], ["price_date", "Price date"], ["class", "Class"], ["match", "Buy as"],
-  ["model", "3D model"], ["notes", "Notes"],
+  ["unit_price", "Unit price", "num"], ["pack_price", "Pack price", "num"], ["price_date", "Price date"],
+  ["class", "Class"], ["match", "Buy as"], ["model", "3D model"], ["notes", "Notes"],
 ];
 // class: what a wrong or fake part would cost (SOP-002 section 6); match: what a bought part must be.
 const CLASSES = {
@@ -139,8 +149,8 @@ const CLASSES = {
   C: ["Standard", "Low risk: any supplier"],
 };
 const MATCHES = {
-  mpn: ["This exact part", "Its MPN or a listed alternate"],
-  spec: ["Any to the description", "Any part that meets the description"],
+  mpn: ["E", "Exact part: its manufacturer part number or a listed alternate"],
+  spec: ["S", "To spec: any part that meets the description"],
 };
 // words written instead of a blank cell
 const WORDS = new Set(["none", "not given", "on request", "not checked"]);
@@ -175,12 +185,21 @@ const prefixOf = (pn) => (pn || "").slice(0, 3);
 const ageDays = (d) => (d ? Math.floor((Date.now() - new Date(d + "T00:00:00")) / 86400000) : null);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function packPrice(p) {
-  if (!p.unit_price || isWord(p.unit_price)) return p.unit_price || "";
-  const v = parseFloat(p.unit_price) * (parseInt(p.pack_qty || "1", 10) || 1);
-  return v.toFixed(2);
+const isAR = (p) => String(p.pack_qty || "").toUpperCase() === "A/R";
+// unit price = pack price / pieces in the pack; 0 for a part used as required (A/R)
+function unitPrice(p) {
+  if (isAR(p)) return "0";
+  if (!p.pack_price || isWord(p.pack_price)) return p.pack_price || "";
+  const v = parseFloat(p.pack_price) / (parseInt(p.pack_qty || "1", 10) || 1);
+  const t = String(+v.toFixed(4));
+  return t.includes(".") && t.split(".")[1].length >= 2 ? t : v.toFixed(2);
 }
-const value = (p, k) => (k === "pack_price" ? packPrice(p) : p[k] ?? "");
+// the description, with the pack size when a pack holds more than one piece
+function descr(p) {
+  const n = parseInt(p.pack_qty || "1", 10);
+  return (p.description || "") + (n > 1 ? `, pack of ${n}` : isAR(p) ? ", used as required" : "");
+}
+const value = (p, k) => (k === "unit_price" ? unitPrice(p) : k === "description" ? descr(p) : p[k] ?? "");
 
 const MATERIAL = /stainless|brass|steel|nylon|alumin|zinc|plastic|peek|titanium|copper/i;
 function spec(p) {
@@ -233,7 +252,8 @@ function renderTabs() {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const fams = {};
   for (const c of data.prefixes) (fams[c.family] = fams[c.family] || []).push(c);
-  let html = `<div class="fam"><button class="tab ${tab === "ALL" ? "on" : ""}" data-tab="ALL">All<small>${total}</small></button></div>`;
+  let html = `<div class="fam"><button class="tab ${tab === "GUIDE" ? "on" : ""}" data-tab="GUIDE">Start here</button>`
+    + `<button class="tab ${tab === "ALL" ? "on" : ""}" data-tab="ALL">All<small>${total}</small></button></div>`;
   for (const [fam, list] of Object.entries(fams)) {
     html += `<div class="fam"><span class="famname" title="${esc(fam)}">${esc(FAMILIES[fam] || fam)}</span>` + list.map((c) => {
       const n = counts[c.code] || 0;
@@ -273,10 +293,12 @@ function cell(p, k, label, kind) {
     + (p.library === "private" ? `<span class="badge private" title="Private library: do not share">private</span>` : "")
     + (/^obsolete/i.test(p.notes || "") ? `<span class="badge obsolete" title="${esc(p.notes)}">obsolete</span>` : "");
   if (k === "supplier_pn" && p.link) html = `<a href="${esc(p.link)}" target="_blank" rel="noopener">${hl(v || "link")}</a>`;
-  if ((k === "unit_price" || k === "pack_price") && isWord(v))
-    html = `<span class="onreq" title="${esc(p.notes)}">${esc(cap(v))}</span>`;
-  if (k === "class" && CLASSES[v]) html = `<span title="${esc(CLASSES[v][1])}">${esc(v)} · ${esc(CLASSES[v][0])}</span>`;
-  if (k === "match" && MATCHES[v]) html = `<span title="${esc(MATCHES[v][1])}">${esc(MATCHES[v][0])}</span>`;
+  if (k === "unit_price" || k === "pack_price")
+    html = isWord(v) ? `<span class="onreq" title="${esc(p.notes)}">${esc(cap(v))}</span>`
+      : v !== "" ? `${hl(v)}${isWord(p.currency) ? "" : `<span class="cur">${esc(p.currency)}</span>`}` : "";
+  else if (isWord(v)) html = `<span class="word">${k === "notes" || k === "alternates" ? "–" : esc(v)}</span>`;
+  if (k === "class" && CLASSES[v]) html = `<span class="letter" title="${esc(CLASSES[v][0])}: ${esc(CLASSES[v][1])}">${esc(v)}</span>`;
+  if (k === "match" && MATCHES[v]) html = `<span class="letter" title="${esc(MATCHES[v][1])}">${esc(MATCHES[v][0])}</span>`;
   if (k === "unit_price" && p.price_private === "yes")
     html += `<span class="badge privprice" title="Private price (${esc(p.price_source || "private library")}): do not share">private</span>`;
   if (k === "price_date" && /^\d{4}-\d\d-\d\d$/.test(v)) {
@@ -321,10 +343,72 @@ function renderRows() {
 
 // The fastener filters belong to one tab; the 3D model filter stays on while changing tabs.
 function clearFilters(all = true) { for (const k in filt) if (all || k !== "model") filt[k].clear(); }
-function render() { renderTabs(); renderFilters(); renderHead(); renderRows(); saveHash(); fitTable(); }
+function render() {
+  const guide = tab === "GUIDE";
+  $("guide").hidden = !guide;
+  document.querySelector(".wrap").hidden = guide;
+  document.querySelector(".meta").hidden = guide;
+  renderTabs();
+  if (guide) { $("filters").hidden = true; renderGuide(); }
+  else { renderFilters(); renderHead(); renderRows(); }
+  saveHash(); fitTable();
+}
+
+// "Start here": what the library is and what every column, letter and word means.
+function renderGuide() {
+  if ($("guide").dataset.done) return;
+  const count = (code) => data.parts.filter((p) => prefixOf(p.pn) === code).length;
+  const cats = data.prefixes.map((c) => `<tr><td class="mono"><a href="#tab=${esc(c.code)}">${esc(c.code)}</a></td><td>${esc(FAMILIES[c.family] || c.family)}</td><td>${esc(c.description)}</td><td class="letter">${esc(c.typical_class)}</td><td class="num">${count(c.code)}</td></tr>`).join("");
+  $("guide").innerHTML = `
+<h2>Off-the-shelf (OTS) part library</h2>
+<p class="lead">Parts you buy rather than make: screws, connectors, boards, sensors, power supplies. Each has a
+part number, what it is, who makes it, where to buy it and what it costs. Designs built with
+<a href="https://github.com/kelvinchow23/minimal-qms-rulebook">minimalQMS</a> list their parts by these numbers, so anyone can
+find and buy the same part. Pick a category above, or search.</p>
+<h2>Part numbers</h2>
+<p><span class="mono">CCC-NNNN</span>: a three-letter category and a number, e.g. <span class="mono">HWB-0012</span>, a screw.
+A number is never reused or deleted; a part no longer to be used is marked <i>obsolete</i>, with the reason, in its notes.</p>
+<h2>Columns</h2>
+<dl>
+<dt>PN</dt><dd>The part number.</dd>
+<dt>Description</dt><dd>What the part is, then its key sizes and ratings. Ends with the pack size when the supplier sells it in packs.</dd>
+<dt>Manufacturer, Manufacturer PN</dt><dd>Who makes it and their part number.</dd>
+<dt>Supplier, Supplier PN</dt><dd>Where to buy it and the supplier's own number; the number links to the product page.</dd>
+<dt>Unit price</dt><dd>The price of one piece: the pack price divided by the pieces in the pack. <b>0</b> for a part used as required (threadlocker, glue, tape), so it adds nothing to a design's cost.</dd>
+<dt>Pack price</dt><dd>What you pay for one orderable item, as the supplier shows it: a pack of 100 screws, a bottle, one board.</dd>
+<dt>Price date</dt><dd>When the price was checked. Shaded when older than ${STALE_DAYS} days.</dd>
+<dt>Class</dt><dd>What a wrong or fake part would cost (below).</dd>
+<dt>Buy as</dt><dd>Whether it must be this exact part (below).</dd>
+<dt>3D model</dt><dd>Whether a CAD model exists, and where it came from (the link).</dd>
+<dt>Notes</dt><dd>Only what a buyer needs that has no column: an option to choose when ordering, a rating, a reason it is obsolete.</dd>
+</dl>
+<h2>Class</h2>
+<table><tr><th>Class</th><th>Means</th><th>Buy from</th></tr>
+<tr><td class="letter">A</td><td><b>Critical.</b> Safety: mains wiring, fuses, thermal cut-offs, power supplies.</td><td>An approved supplier only. Its ratings and certification (CSA, UL) are kept; no substitutes.</td></tr>
+<tr><td class="letter">B</td><td><b>Key.</b> A wrong part breaks the function or a measurement: sensors, controllers, motors.</td><td>An approved supplier, or stock proven to be the part.</td></tr>
+<tr><td class="letter">C</td><td><b>Standard.</b> Low risk: screws, cables, connectors, passives, adhesives.</td><td>Any supplier.</td></tr></table>
+<h2>Buy as</h2>
+<dl>
+<dt class="letter">E</dt><dd><b>Exact part:</b> this manufacturer part number, or an alternate listed for it. Class A and B parts are always E. So is a heat-set insert: its hole is drawn for one insert.</dd>
+<dt class="letter">S</dt><dd><b>To spec:</b> any part that meets the description, e.g. a microSD card "16 GB or larger, A1 or better".</dd>
+</dl>
+<h2>Words in place of a blank</h2>
+<dl>
+<dt>not given</dt><dd>The supplier does not say (McMaster-Carr does not name the manufacturer).</dd>
+<dt>not checked</dt><dd>Not looked up yet: check it at the next order.</dd>
+<dt>on request</dt><dd>The price is a quote and is not published.</dd>
+<dt>–</dt><dd>Nothing to add (no notes).</dd>
+</dl>
+<h2>Categories</h2>
+<table><tr><th>Prefix</th><th>Family</th><th>What goes in it</th><th>Usual class</th><th class="num">Parts</th></tr>${cats}</table>
+<h2>Adding or correcting a part</h2>
+<p>Use <b>Request a part</b> (top right). The source is a set of CSV files, one per category, in the
+<a href="${REPO}">repository</a>.</p>`;
+  $("guide").dataset.done = "1";
+}
 function saveHash() {
   const h = new URLSearchParams();
-  if (tab !== "ALL") h.set("tab", tab);
+  if (tab !== "GUIDE") h.set("tab", tab);
   if ($("q").value) h.set("q", $("q").value);
   history.replaceState(null, "", h.toString() ? "#" + h : location.pathname);
 }
@@ -342,7 +426,7 @@ document.addEventListener("click", (e) => {
   const s = e.target.closest("[data-sort]");
   if (s) { const k = s.dataset.sort; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; render(); return; }
 });
-$("q").addEventListener("input", render);
+$("q").addEventListener("input", () => { if (tab === "GUIDE") tab = "ALL"; render(); });
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }
   if (e.key === "Escape") { $("q").value = ""; render(); }
@@ -351,7 +435,7 @@ $("request").href = `${REPO}/issues/new?template=part-request.md`;
 
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  const next = h.get("tab") || "ALL";
+  const next = h.get("tab") || (h.get("q") ? "ALL" : "GUIDE");
   if (next !== tab) clearFilters(false);
   tab = next;
   $("q").value = h.get("q") || "";
