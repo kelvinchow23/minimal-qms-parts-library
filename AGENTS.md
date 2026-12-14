@@ -46,14 +46,13 @@ names may differ from the GitHub names (e.g. `minimal-qms-rulebook` may be clone
    for parts sold in packs. Exchange rates in `rates.csv` follow the same rule: update
    `rate_date` with `cad_per_unit` (Bank of Canada daily rate).
    **Never put a price that is not public (a quote, a discount) in a public repo, PR, issue
-   or website.** Leave `unit_price` and `price_date` blank here, start the notes with
+   or website.** Write `on request` in `unit_price`, `currency` and `price_date` here, start the notes with
    `Price on request: request a quote from the supplier`, and add a price row with the same
    PN to the private library, its notes naming the source (e.g. `Airtable req 4243`).
 4. **Prefer the supplier's part number** for `supplier_pn` ("Prod No" on uploads). Use the
    manufacturer PN when the supplier has none.
-   **McMaster-Carr hides the manufacturer and MPN: for a McMaster part, leave
-   `manufacturer` and `manufacturer_pn` blank** (never fill them with "McMaster-Carr" or the McMaster
-   number). The McMaster number goes in `supplier_pn` only. `check.py` enforces this.
+   **McMaster-Carr hides the manufacturer and MPN: for a McMaster part, write `not given` in
+   `manufacturer` and `manufacturer_pn`** (never "McMaster-Carr" or the McMaster number). The McMaster number goes in `supplier_pn` only. `check.py` enforces this.
 5. **One value per column.** `description` is one line in the README's pattern (fasteners:
    `Type, size, [style, ]material`). `notes` hold only what a buyer needs that has no
    column, under 120 characters: no prices, dates, PNs that have a column, CAD-model

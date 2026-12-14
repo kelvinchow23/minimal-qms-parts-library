@@ -1,20 +1,20 @@
 code,family,description,typical_class
-ECJ,EC,Connectors and headers,B
-ECW,EC,Wire and cable (incl. heat shrink),B
+ECJ,EC,Connectors and headers,C
+ECW,EC,Wire and cable (incl. heat shrink),C
 ECP,EC,Power supplies and converters,A
 ECS,EC,Safety devices (fuses / breakers / interlocks / e-stops),A
-ECM,EC,Modules and ready-made boards (e.g. Raspberry Pi / sensor breakout boards),A
-ECE,EC,Electronic components bought loose (ICs / passives / diodes / transistors / LEDs / sensor chips),B
-ECA,EC,Motors and actuators,A
-ECF,EC,Fans and thermal parts (heatsinks / pads),B
-ECX,EC,Other electrical (switches / relays / probes),B
-HWB,HW,Screws and bolts,B
-HWN,HW,Nuts and inserts (heat-set / threaded),B
-HWW,HW,Washers,B
-HWS,HW,Spacers and standoffs,B
-HWM,HW,Motion (bearings / bushings / rails / belts / pulleys / shafts / lead screws / couplers),B
-HWP,HW,Plumbing: fittings / tubing / valves,B
+ECM,EC,Modules and ready-made boards (e.g. Raspberry Pi / sensor breakout boards),B
+ECE,EC,Electronic components bought loose (ICs / passives / diodes / transistors / LEDs / sensor chips),C
+ECA,EC,Motors and actuators,B
+ECF,EC,Fans and thermal parts (heatsinks / pads),C
+ECX,EC,Other electrical (switches / relays / probes),C
+HWB,HW,Screws and bolts,C
+HWN,HW,Nuts and inserts (heat-set / threaded),C
+HWW,HW,Washers,C
+HWS,HW,Spacers and standoffs,C
+HWM,HW,Motion (bearings / bushings / rails / belts / pulleys / shafts / lead screws / couplers),C
+HWP,HW,Plumbing: fittings / tubing / valves,C
 HWA,HW,Adhesives and sealants (incl. liquid electrical tape / potting),C
 HWT,HW,Tape,C
 HWF,HW,3D-printer filament and resin,C
-HWX,HW,Other hardware (extrusion / brackets / corner joints / sheet / solder),B
+HWX,HW,Other hardware (extrusion / brackets / corner joints / sheet / solder),C

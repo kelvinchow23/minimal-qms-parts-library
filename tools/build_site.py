@@ -37,7 +37,7 @@ def main(argv):
         "commit": commit,
         "prefixes": [{"code": c, **{k: v for k, v in r.items() if k != "code"}}
                      for c, r in categories().items()],
-        "parts": load_parts(include_private=with_private),
+        "parts": load_parts(include_private=with_private, raw=True),
         "private": with_private,
     }
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as f:

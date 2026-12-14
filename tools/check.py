@@ -10,10 +10,11 @@ import re
 import sys
 from datetime import date
 
-from lib import (CUSTOM_FIELDS, FIELDS, MODEL_FIELDS, MODELS, PN_RE, PRICE_FIELDS, PRIVATE_FIRST,
-                 PRIVATE_MODELS, ROOT, categories, is_price_row, load_product_parts, parts_dir,
+from lib import (CLASSES, CUSTOM_FIELDS, EMPTY_WORDS, FIELDS, MATCHES, MODEL_FIELDS, MODELS, NONE,
+                 NOT_CHECKED, NOT_GIVEN, ON_REQUEST, PN_RE, PRICE_FIELDS, PRIVATE_FIRST, PRIVATE_MODELS,
+                 ROOT, categories, is_empty, is_price_row, load_product_parts, parts_dir,
                  price_on_request, prefix_files, private_available, product_parts_path, projects,
-                 read_csv)
+                 read_csv, unblank)
 
 LIFECYCLE = ("draft", "released", "obsolete")
 # fastener prefixes whose descriptions follow "Type, size, [style, ]material"
@@ -31,6 +32,7 @@ def header(path):
 
 
 def check_price(r, where, errors):
+    r = unblank(r)
     if r.get("unit_price"):
         try:
             float(r["unit_price"])
@@ -51,20 +53,18 @@ def check_price(r, where, errors):
 def check_model(r, where, errors):
     """model says what kind of 3D model the part has; model_source is the page it came from."""
     model, source = r.get("model", ""), r.get("model_source", "")
-    if model and model not in MODELS:
-        errors.append(f"{where}: model must be blank or one of: {', '.join(MODELS)}")
-    if model in ("supplier", "drawing") and not source:
-        errors.append(f"{where}: model '{model}' needs model_source (the page the model or drawing came from)")
-    if source and model in ("", "ghost"):
-        errors.append(f"{where}: model_source is only for a part with a model (not blank, not ghost)")
-    if source and not source.startswith(("https://", "http://")):
-        errors.append(f"{where}: model_source must be a web address")
+    if model not in MODELS:
+        errors.append(f"{where}: model must be one of: {', '.join(MODELS)}")
+    if model == NONE and source != NONE:
+        errors.append(f"{where}: a part with no model has model_source 'none'")
+    if model != NONE and source != NOT_CHECKED and not source.startswith(("https://", "http://")):
+        errors.append(f"{where}: model '{model}' needs model_source: the web page the model or drawing came from")
 
 
 def check_alternates(r, where, errors):
     """alternates: approved drop-in MPNs, "<manufacturer> <MPN>" separated by "; " (SOP-002 section 4)."""
     alts = r.get("alternates", "")
-    if not alts:
+    if is_empty(alts):
         return
     own = f"{r.get('manufacturer', '')} {r.get('manufacturer_pn', '')}".strip()
     for a in alts.split(";"):
@@ -95,11 +95,10 @@ def check_models(parts, errors):
             errors.append(f"{where}: fusion_design is the design's name, which starts with its PN")
         if not m.get("fusion_link", "").startswith("https://"):
             errors.append(f"{where}: fusion_link must be the design's web address in the hub")
-        if not parts[pn].get("model"):
-            errors.append(f"{where}: the part has a design in CAD but its model column is blank")
-        ghost_name = m.get("fusion_design", "").endswith("(ghost)")
-        if parts[pn].get("model") and ghost_name != (parts[pn].get("model") == "ghost"):
-            errors.append(f"{where}: a ghost design is named '... (ghost)' and its part has model 'ghost'")
+        empty_design = m.get("fusion_design", "").endswith("(ghost)")
+        if empty_design != (parts[pn].get("model") == NONE):
+            errors.append(f"{where}: an empty design (named '... (ghost)') stands in for a part with model 'none', "
+                          "and a part with model 'none' has only an empty design")
 
 
 def check_text(r, code, where, errors):
@@ -165,8 +164,6 @@ def check_library(errors):
             all_rows.append(r)
             if not private:
                 public_pns.add(pn)
-            if not private and price_on_request(r) and (r.get("unit_price") or r.get("price_date")):
-                errors.append(f"{where}: 'Price on request' parts leave unit_price and price_date blank")
             m = PN_RE.match(pn)
             if not m or m.group("asm"):
                 errors.append(f"{where}: OTS part numbers are CCC-NNNN")
@@ -177,27 +174,41 @@ def check_library(errors):
             if pn in seen:
                 errors.append(f"{where}: duplicate part number")
             seen.add(pn)
-            if not r.get("description"):
-                errors.append(f"{where}: description is required")
-            if r.get("class") not in ("A", "B", "C"):
-                errors.append(f"{where}: class must be A, B or C")
-            for k in ("supplier", "link"):
-                if not r.get(k):
+            blank = [k for k in FIELDS if not (r.get(k) or "").strip()]
+            if blank:
+                errors.append(f"{where}: no cell is blank; write {', '.join(repr(w) for w in EMPTY_WORDS)} "
+                              f"where nothing else fits ({', '.join(blank)})")
+            for k in ("description", "supplier", "link", "class", "match", "pack_qty"):
+                if is_empty(r.get(k)):
                     errors.append(f"{where}: {k} is required")
-            if not (r.get("supplier_pn") or r.get("manufacturer_pn")):
+            if r.get("class") not in CLASSES:
+                errors.append(f"{where}: class must be A (critical), B (key) or C (standard)")
+            if r.get("match") not in MATCHES:
+                errors.append(f"{where}: match must be mpn (this exact part) or spec (any part to the description)")
+            elif r.get("class") in ("A", "B") and r.get("match") != "mpn":
+                errors.append(f"{where}: a class {r.get('class')} part is bought as this exact part (match mpn)")
+            if is_empty(r.get("supplier_pn")) and is_empty(r.get("manufacturer_pn")) and r.get("supplier_pn") != NOT_CHECKED:
                 errors.append(f"{where}: supplier_pn or manufacturer_pn is required")
             pq = r.get("pack_qty", "")
             if not (pq.isdigit() and int(pq) >= 1):
                 errors.append(f"{where}: pack_qty must be a whole number, 1 or more")
-            if r.get("supplier", "").strip().lower() == "mcmaster-carr" and (
-                    r.get("manufacturer") or r.get("manufacturer_pn")):
-                errors.append(f"{where}: McMaster-Carr parts leave manufacturer and manufacturer_pn blank")
+            mcmaster = r.get("supplier", "").strip().lower() == "mcmaster-carr"
+            if mcmaster and (r.get("manufacturer") != NOT_GIVEN or r.get("manufacturer_pn") != NOT_GIVEN):
+                errors.append(f"{where}: McMaster-Carr does not give the manufacturer: manufacturer and "
+                              f"manufacturer_pn are '{NOT_GIVEN}'")
+            price_cells = [r.get(k) for k in ("unit_price", "currency", "price_date")]
+            for word in (ON_REQUEST, NOT_CHECKED):
+                if word in price_cells and any(c != word for c in price_cells):
+                    errors.append(f"{where}: unit_price, currency and price_date are all '{word}' or none is")
+            if (r.get("unit_price") == ON_REQUEST) != price_on_request(r):
+                errors.append(f"{where}: a price on request is 'on request' in unit_price and its notes start "
+                              "'Price on request'")
             check_text(r, code, where, errors)
             check_price(r, where, errors)
             check_model(r, where, errors)
             check_alternates(r, where, errors)
     check_models({r["pn"]: r for r in all_rows}, errors)
-    check_rates({r.get("currency") for r in all_rows if r.get("unit_price")}, errors)
+    check_rates({r.get("currency") for r in all_rows if not is_empty(r.get("unit_price"))}, errors)
     return len(seen)
 
 
@@ -253,7 +264,7 @@ def check_product(repo, errors):
         for k in ("description", "rev") if legacy or not PN_RE.match(pn) or not PN_RE.match(pn).group("asm") else ("description",):
             if not r.get(k):
                 errors.append(f"{where}: {k} is required")
-        if r.get("class") not in ("A", "B", "C"):
+        if r.get("class") not in CLASSES:
             errors.append(f"{where}: class must be A, B or C")
         if legacy and r.get("lifecycle") not in LIFECYCLE:
             errors.append(f"{where}: lifecycle must be draft, released or obsolete")
