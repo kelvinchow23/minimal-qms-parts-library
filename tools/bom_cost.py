@@ -16,7 +16,8 @@ The summary line states the cost per unit and the date of the oldest price used,
 The BOM is expanded from TOP_PN exactly as requisition.py does (a part with a supplier is
 one line, even if it has its own BOM; assemblies without a supplier are expanded; parts made
 in-house are listed with no cost). Costs are per piece, so packs do not affect them: 12
-screws cost 12 x unit_price, whatever the pack size.
+screws cost 12 x unit_price, whatever the pack size. A part used as required (BOM quantity
+A/R: threadlocker, glue, cable ties) costs one pack for the whole build.
 
 Output columns (one value per cell, so it pastes cleanly into a spreadsheet):
   PN, Description, Qty per unit, Qty, Supplier, Supplier PN, Unit cost, Currency,

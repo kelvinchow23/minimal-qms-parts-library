@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Off-the-shelf (OTS) library · minimalQMS</title>
+<title>Off-the-shelf (OTS) part library · minimalQMS</title>
 <style>
   :root {
     --bg: #f8fafc; --panel: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
@@ -99,7 +99,7 @@
 <body>
 <header>
   <div class="top">
-    <h1>Off-the-shelf (OTS) library</h1>
+    <h1>Off-the-shelf (OTS) part library</h1>
     <label class="search">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Search part numbers, descriptions, manufacturer and supplier PNs…  ( / )" autocomplete="off">
@@ -129,19 +129,31 @@ const COLS = [
   ["pn", "PN"], ["description", "Description"], ["manufacturer", "Manufacturer"],
   ["manufacturer_pn", "Manufacturer PN"], ["supplier", "Supplier"], ["supplier_pn", "Supplier PN"],
   ["unit_price", "Unit price", "num"], ["pack_qty", "Pack qty", "num"], ["pack_price", "Pack price", "num"],
-  ["currency", "Currency"], ["price_date", "Price date"], ["class", "Class"],
+  ["currency", "Currency"], ["price_date", "Price date"], ["class", "Class"], ["match", "Buy as"],
   ["model", "3D model"], ["notes", "Notes"],
 ];
+// class: what a wrong or fake part would cost (SOP-002 section 6); match: what a bought part must be.
+const CLASSES = {
+  A: ["Critical", "Safety: mains wiring, protection devices, power supplies. This exact part, from an approved supplier"],
+  B: ["Key", "A wrong part breaks the function or a measurement. This exact part, from an approved supplier"],
+  C: ["Standard", "Low risk: any supplier"],
+};
+const MATCHES = {
+  mpn: ["This exact part", "Its MPN or a listed alternate"],
+  spec: ["Any to the description", "Any part that meets the description"],
+};
+// words written instead of a blank cell
+const WORDS = new Set(["none", "not given", "on request", "not checked"]);
+const isWord = (v) => WORDS.has(String(v ?? "").trim().toLowerCase());
 // model column (parts/CCC.csv): what kind of 3D model the part has; model_source is the page it came from.
 const MODELS = {
   supplier: ["Supplier model", "The supplier's or manufacturer's own model"],
   drawing: ["Built from drawing", "Built from the manufacturer's drawing, datasheet or board file"],
   community: ["Community model", "Someone else's model, e.g. from GrabCAD"],
-  ghost: ["Ghost", "Not modelled on purpose: an empty design, so the CAD BOM is complete"],
 };
 // Shown on every tab: has the part a 3D model?
-const MODEL_FILTER = [["model", "Has model"], ["ghost", "Ghost"], ["none", "No model"]];
-const modelState = (p) => (p.model === "ghost" ? "ghost" : p.model ? "model" : "none");
+const MODEL_FILTER = [["model", "Has model"], ["none", "No model"]];
+const modelState = (p) => (MODELS[p.model] ? "model" : "none");
 // Fastener tabs get filters worked out from the description
 // ("Screw, M3 x 6 mm, button head hex drive, 18-8 stainless"); the table itself stays the same.
 const FILTERS = [["thread", "Thread"], ["kind", "Type"], ["length", "Length"]];
@@ -164,7 +176,7 @@ const ageDays = (d) => (d ? Math.floor((Date.now() - new Date(d + "T00:00:00")) 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function packPrice(p) {
-  if (!p.unit_price) return "";
+  if (!p.unit_price || isWord(p.unit_price)) return p.unit_price || "";
   const v = parseFloat(p.unit_price) * (parseInt(p.pack_qty || "1", 10) || 1);
   return v.toFixed(2);
 }
@@ -261,18 +273,20 @@ function cell(p, k, label, kind) {
     + (p.library === "private" ? `<span class="badge private" title="Private library: do not share">private</span>` : "")
     + (/^obsolete/i.test(p.notes || "") ? `<span class="badge obsolete" title="${esc(p.notes)}">obsolete</span>` : "");
   if (k === "supplier_pn" && p.link) html = `<a href="${esc(p.link)}" target="_blank" rel="noopener">${hl(v || "link")}</a>`;
-  if (k === "unit_price" && !p.unit_price && /price on request/i.test(p.notes || ""))
-    html = `<span class="onreq" title="${esc(p.notes)}">On request</span>`;
+  if ((k === "unit_price" || k === "pack_price") && isWord(v))
+    html = `<span class="onreq" title="${esc(p.notes)}">${esc(cap(v))}</span>`;
+  if (k === "class" && CLASSES[v]) html = `<span title="${esc(CLASSES[v][1])}">${esc(v)} · ${esc(CLASSES[v][0])}</span>`;
+  if (k === "match" && MATCHES[v]) html = `<span title="${esc(MATCHES[v][1])}">${esc(MATCHES[v][0])}</span>`;
   if (k === "unit_price" && p.price_private === "yes")
     html += `<span class="badge privprice" title="Private price (${esc(p.price_source || "private library")}): do not share">private</span>`;
-  if (k === "price_date" && p.unit_price) {
+  if (k === "price_date" && /^\d{4}-\d\d-\d\d$/.test(v)) {
     const age = ageDays(v);
     if (age !== null && age > STALE_DAYS) { cls += " stale"; title = `${age} days old: check the price`; }
   }
   if (k === "model") {
     const m = MODELS[p.model];
     html = !m ? `<span class="nomodel">No model</span>`
-      : p.model_source ? `<a href="${esc(p.model_source)}" target="_blank" rel="noopener" title="${esc(m[1])}: where it came from">${m[0]}</a>`
+      : /^https?:/.test(p.model_source || "") ? `<a href="${esc(p.model_source)}" target="_blank" rel="noopener" title="${esc(m[1])}: where it came from">${m[0]}</a>`
       : `<span title="${esc(m[1])}">${m[0]}</span>`;
     if (p.fusion_link) html += `<a class="badge fusion" href="${esc(p.fusion_link)}" target="_blank" rel="noopener" title="${esc(p.fusion_design || "Open the design")} (private: do not share)">In Fusion</a>`;
   }
@@ -348,7 +362,7 @@ fetch("data.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {
   data = d;
   if (d.private) {
     document.querySelector("h1").textContent += " · with private parts";
-    document.title = "OTS library (private) · minimalQMS";
+    document.title = "OTS part library (private) · minimalQMS";
   }
   readHash();
   $("built").innerHTML = `Updated ${esc(d.built)}${d.commit ? ` · <a href="${REPO}/commit/${esc(d.commit)}">${esc(d.commit)}</a>` : ""} · <a href="${REPO}">source</a>`;

@@ -1,7 +1,7 @@
-pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
-HWM-0001,"Shaft coupling hub, slotted disc type, 1 in OD, 8 mm clamp, aluminum",B,,,McMaster-Carr,9889T207,https://www.mcmaster.com/9889T207/,30.92,1,USD,2026-12-05,supplier,https://www.mcmaster.com/9889T207/,,Choose the 8 mm shaft diameter when ordering
-HWM-0002,"Shaft coupling disc, slotted disc type, for 1 in OD hub, acetal",B,,,McMaster-Carr,59985K63,https://www.mcmaster.com/59985K63/,15.16,1,USD,2026-12-05,supplier,https://www.mcmaster.com/59985K63/,,
-HWM-0003,"Thrust bearing, needle roller, 55 x 78 x 3 mm",B,,,McMaster-Carr,5909K22,https://www.mcmaster.com/5909K22/,19.26,1,USD,2026-12-05,supplier,https://www.mcmaster.com/5909K22/,,
-HWM-0004,"Thrust bearing washer, 55 x 78 x 1 mm, steel",B,,,McMaster-Carr,5909K82,https://www.mcmaster.com/5909K82/,5.89,1,USD,2026-12-05,supplier,https://www.mcmaster.com/5909K82/,,
-HWM-0005,"Ball bearing, 6807-2Z, 35 x 47 x 7 mm, shielded, steel",B,,,McMaster-Carr,6656K216,https://www.mcmaster.com/6656K216/,24.24,1,USD,2026-12-05,supplier,https://www.mcmaster.com/6656K216/,,
-HWM-0006,"Ball bearing, 6809-2Z, 45 x 58 x 7 mm, shielded, steel",B,,,McMaster-Carr,6656K225,https://www.mcmaster.com/6656K225/,33.47,1,USD,2026-12-09,supplier,https://www.mcmaster.com/6656K225/,,
+pn,description,class,match,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
+HWM-0001,"Shaft coupling hub, slotted disc type, 1 in OD, 8 mm clamp, aluminum",C,mpn,not given,not given,McMaster-Carr,9889T207,https://www.mcmaster.com/9889T207/,30.92,1,USD,2026-12-05,supplier,https://www.mcmaster.com/9889T207/,none,Choose the 8 mm shaft diameter when ordering
+HWM-0002,"Shaft coupling disc, slotted disc type, for 1 in OD hub, acetal",C,mpn,not given,not given,McMaster-Carr,59985K63,https://www.mcmaster.com/59985K63/,15.16,1,USD,2026-12-05,supplier,https://www.mcmaster.com/59985K63/,none,none
+HWM-0003,"Thrust bearing, needle roller, 55 x 78 x 3 mm",C,spec,not given,not given,McMaster-Carr,5909K22,https://www.mcmaster.com/5909K22/,19.26,1,USD,2026-12-05,supplier,https://www.mcmaster.com/5909K22/,none,none
+HWM-0004,"Thrust bearing washer, 55 x 78 x 1 mm, steel",C,spec,not given,not given,McMaster-Carr,5909K82,https://www.mcmaster.com/5909K82/,5.89,1,USD,2026-12-05,supplier,https://www.mcmaster.com/5909K82/,none,none
+HWM-0005,"Ball bearing, 6807-2Z, 35 x 47 x 7 mm, shielded, steel",C,spec,not given,not given,McMaster-Carr,6656K216,https://www.mcmaster.com/6656K216/,24.24,1,USD,2026-12-05,supplier,https://www.mcmaster.com/6656K216/,none,none
+HWM-0006,"Ball bearing, 6809-2Z, 45 x 58 x 7 mm, shielded, steel",C,spec,not given,not given,McMaster-Carr,6656K225,https://www.mcmaster.com/6656K225/,33.47,1,USD,2026-12-09,supplier,https://www.mcmaster.com/6656K225/,none,none
