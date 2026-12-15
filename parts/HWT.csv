@@ -1,2 +1,2 @@
-pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
-HWT-0001,"Tape, polyimide (Kapton), 1 mil, 1 in x 36 yd",C,,,Uline,S-11730,https://www.uline.ca/Product/Detail/S-11730,,1,,,ghost,,,Lab stock
+pn,description,class,match,manufacturer,manufacturer_pn,supplier,supplier_pn,link,pack_price,pack_qty,currency,price_date,model,model_source,alternates,notes
+HWT-0001,"Tape, polyimide (Kapton), 1 mil, 1 in x 36 yd",C,spec,not given,not given,Uline,S-11730,https://www.uline.ca/Product/Detail/S-11730,56.00,A/R,CAD,2026-12-14,none,none,none,none

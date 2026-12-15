@@ -1,1 +1,1 @@
-pn,description,class,manufacturer,manufacturer_pn,supplier,supplier_pn,link,unit_price,pack_qty,currency,price_date,model,model_source,alternates,notes
+pn,description,class,match,manufacturer,manufacturer_pn,supplier,supplier_pn,link,pack_price,pack_qty,currency,price_date,model,model_source,alternates,notes

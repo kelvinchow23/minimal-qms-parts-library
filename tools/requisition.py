@@ -4,7 +4,7 @@ Usage:
     python tools/requisition.py BOM.csv TOP_PN QTY [--repo PRODUCT_REPO] [--out DIR]
                                 [--stock STOCK.csv] [--plan PLAN.csv] [--sheet SHEET.md]
                                 [--build B00n] [--extra EXTRA.csv] [--cart-link SUPPLIER=URL ...]
-                                [--skip-class C]
+                                [--skip-class CLASS]
 
 BOM.csv is a product repo's BOM: a build document's bom.csv (02_design/<assembly>/bom.csv) or an
 older master bom.csv (parent_pn, parent_rev, pn, qty, ...). Parts are looked
@@ -17,6 +17,9 @@ multiplying quantities through sub-assemblies:
   - a custom part with a make method and no supplier (e.g. printed in-house) is listed
     as made in-house and not ordered;
   - anything else is an error.
+
+A BOM quantity of A/R (as required: threadlocker, glue, cable ties) needs one pack for the whole
+build, whatever the number of units; any stock on hand covers it.
 
 STOCK.csv (optional) has columns pn, qty_on_hand (pieces); stock is subtracted.
 The parts plan, one line per part (needed, on hand, to order, and where it comes from: order,
@@ -43,7 +46,7 @@ Output: DIR/<supplier>-<YYYY-MM-DD>.csv with exactly the purchasing template's c
 Notes says what each line is for and its internal PN, e.g. "LSN-A-0001 build B001 |
 ECM-0001" (the Notes field of the purchase line, for the requester's own tracing).
 Prod No is the supplier part number, or the MPN if none. # of Items counts packs, and
-Price is the price of one item (unit_price x pack_qty); Item Name ends ", pack of N" for
+Price is the price of one item (the library's pack_price; for a one-off, unit_price x pack_qty); Item Name ends ", pack of N" for
 packs. price_date is not included. A warning is printed for missing prices and
 prices older than 90 days.
 """
@@ -55,7 +58,7 @@ import sys
 from collections import defaultdict
 from datetime import date
 
-from lib import is_obsolete, load_parts, product_repo_of, price_on_request, load_product_parts, parts_by_pn, read_bom, read_csv
+from lib import is_as_required, is_obsolete, load_parts, product_repo_of, price_on_request, load_product_parts, parts_by_pn, read_bom, read_csv
 
 HEADER = ["Item Name", "Prod No", "# of Items", "Price (Before Tax - Original Currency)", "Item Link", "Notes"]
 STALE_DAYS = 90
@@ -90,21 +93,39 @@ def parse_args(argv):
     return pos, opts, cart
 
 
-def expand(bom, parts, top, qty, need, made, path=()):
+def pack_price_of(p, pack):
+    """Price of one orderable item: the library's pack_price, or for a one-off line
+    unit_price x pack_qty; "" when not known."""
+    if p.get("pack_price"):
+        return p["pack_price"]
+    if p.get("unit_price"):
+        return f"{float(p['unit_price']) * pack:.4f}".rstrip("0").rstrip(".")
+    return ""
+
+
+def expand(bom, parts, top, qty, need, made, path=(), as_required=None):
+    """Add the pieces each part needs for qty of top to need (made: parts made in house). A line
+    with the quantity A/R needs one pack for the whole build; its PN is added to as_required."""
     if top in path:
         raise SystemExit(f"error: BOM loop at {' > '.join(path + (top,))}")
     children = bom.get(top)
     if not children:
         raise SystemExit(f"error: {top} has no supplier and no BOM lines")
     for line in children:
-        pn, q = line["pn"], float(line["qty"] or 0) * qty
+        pn = line["pn"]
         p = parts.get(pn)
         if p is None:
             raise SystemExit(f"error: {pn} (in {top}) is not in the library or the product's parts.csv")
+        if is_as_required(line.get("qty")) or p.get("as_required") == "yes":
+            need[pn] = max(need[pn], int(p.get("pack_qty") or 1))
+            if as_required is not None:
+                as_required.add(pn)
+            continue
+        q = float(line["qty"] or 0) * qty
         if p.get("supplier"):
             need[pn] += q
         elif pn in bom:
-            expand(bom, parts, pn, q, need, made, path + (top,))
+            expand(bom, parts, pn, q, need, made, path + (top,), as_required)
         elif p.get("make"):
             made[pn] += q
         else:
@@ -211,12 +232,12 @@ def main(argv):
     for pn, ln in bom_line.items():
         ln["_alternates"] = parts.get(pn, {}).get("alternates", "")
 
-    need, made = defaultdict(float), defaultdict(float)
+    need, made, as_required = defaultdict(float), defaultdict(float), set()
     top_part = parts.get(top)
     if top_part and top_part.get("supplier"):
         need[top] = units
     else:
-        expand(bom, parts, top, units, need, made)
+        expand(bom, parts, top, units, need, made, as_required=as_required)
 
     stock = {}
     if opts["stock"]:
@@ -230,24 +251,23 @@ def main(argv):
     for pn in sorted(need):
         p = parts[pn]
         on_hand = stock.get(pn, 0)
-        pieces = max(0, math.ceil(need[pn] - on_hand))
+        pieces = 0 if (pn in as_required and on_hand > 0) else max(0, math.ceil(need[pn] - on_hand))
         pack = int(p.get("pack_qty") or 1)
         skipped = p.get("class", "").upper() in opts["skip"]
         source = "skipped (class)" if skipped else ("order" if pieces and not on_hand else
                                                     "stock" if not pieces else "stock + order")
-        plan.append({"pn": pn, "description": p.get("description", ""), "needed": f"{need[pn]:g}",
+        plan.append({"pn": pn, "description": p.get("description", ""),
+                     "needed": "A/R" if pn in as_required else f"{need[pn]:g}",
                      "on_hand": f"{on_hand:g}", "to_order": pieces if not skipped else 0,
                      "packs": math.ceil(pieces / pack) if pieces and not skipped else 0,
                      "supplier": p.get("supplier", ""), "source": source})
         if skipped or pieces <= 0:
             continue
         qty = math.ceil(pieces / pack)  # orderable items (packs)
-        price = p.get("unit_price", "")
-        if price:
-            price = f"{float(price) * pack:.4f}".rstrip("0").rstrip(".")  # price per pack
+        price = pack_price_of(p, pack)
         if p.get("price_private") == "yes" or p.get("library") == "private":
             warnings.append(f"{pn}: private price used; do not commit the upload file or order sheet to a public repo")
-        elif price_on_request(p) and not p.get("unit_price"):
+        elif price_on_request(p) and not price:
             warnings.append(f"{pn}: price on request; get a quote")
         if is_obsolete(p):
             warnings.append(f"{pn}: marked obsolete in the library ({p.get('notes', '')})")
@@ -291,10 +311,8 @@ def main(argv):
                 row["_pieces"] += qty
                 row["_for"][purpose] = row["_for"].get(purpose, 0) + packs
             else:
-                price = p.get("unit_price", "")
-                if price:
-                    price = f"{float(price) * pack:.4f}".rstrip("0").rstrip(".")
-                else:
+                price = pack_price_of(p, pack)
+                if not price:
                     warnings.append(f"{key}: no price")
                 by_supplier[supplier].append({
                     "_pn": key, "_currency": p.get("currency", "") or "CAD", "_for": {purpose: packs},

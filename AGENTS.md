@@ -41,24 +41,26 @@ names may differ from the GitHub names (e.g. `minimal-qms-rulebook` may be clone
    `projects.csv` first; codes are 3 capital letters and must not start with a part
    family (`EC`, `HW`). A new prefix needs a line in `categories.csv` and an
    empty `parts/CCC.csv` with the standard header.
-3. **Prices always carry a date.** When updating `unit_price`, also set `price_date` to the
-   date the price was checked, and `currency`. `unit_price` is per piece; set `pack_qty`
-   for parts sold in packs. Exchange rates in `rates.csv` follow the same rule: update
+3. **Prices always carry a date.** When updating `pack_price`, also set `price_date` to the
+   date the price was checked, and `currency`. `pack_price` is the price of one orderable
+   item as the supplier shows it; `pack_qty` is the pieces it holds, or `A/R` for a part
+   used as required (threadlocker, glue, tape), whose unit price is then 0. Exchange rates in `rates.csv` follow the same rule: update
    `rate_date` with `cad_per_unit` (Bank of Canada daily rate).
    **Never put a price that is not public (a quote, a discount) in a public repo, PR, issue
-   or website.** Leave `unit_price` and `price_date` blank here, start the notes with
+   or website.** Write `on request` in `pack_price`, `currency` and `price_date` here, start the notes with
    `Price on request: request a quote from the supplier`, and add a price row with the same
    PN to the private library, its notes naming the source (e.g. `Airtable req 4243`).
 4. **Prefer the supplier's part number** for `supplier_pn` ("Prod No" on uploads). Use the
    manufacturer PN when the supplier has none.
-   **McMaster-Carr hides the manufacturer and MPN: for a McMaster part, leave
-   `manufacturer` and `manufacturer_pn` blank** (never fill them with "McMaster-Carr" or the McMaster
-   number). The McMaster number goes in `supplier_pn` only. `check.py` enforces this.
+   **McMaster-Carr hides the manufacturer and MPN: for a McMaster part, write `not given` in
+   `manufacturer` and `manufacturer_pn`** (never "McMaster-Carr" or the McMaster number). The McMaster number goes in `supplier_pn` only. `check.py` enforces this.
 5. **One value per column.** `description` is one line in the README's pattern (fasteners:
-   `Type, size, [style, ]material`). `notes` hold only what a buyer needs that has no
-   column, under 120 characters: no prices, dates, PNs that have a column, CAD-model
-   sources (they have the `model_source` column) or project decisions (those go in the
-   product repo or the Fusion design).
+   `Type, size, [style, ]material`). `notes` are usually `none`: only what anyone
+   buying the part needs that has no column (an option to choose, a rating, why it is
+   obsolete), under 120 characters. **The library is public:** no stock on hand, where the
+   lab bought it, which project uses it, one supplier's stock problems, prices, dates, PNs
+   that have a column or CAD-model sources. Those go in the product repo, the private
+   library or the Fusion design.
 6. **One model per part.** Before modelling or importing an off-the-shelf part, look at its
    `model` column, and at `models.csv` in the private library for where the design is in
    the organization's CAD; use that design. When a design is added to the CAD, set `model`

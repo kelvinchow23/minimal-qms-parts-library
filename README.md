@@ -1,4 +1,4 @@
-# minimal-qms-parts-library
+# Off-the-shelf (OTS) part library
 
 Off-the-shelf (OTS) parts and the naming registers for
 [minimalQMS](https://github.com/kelvinchow23/minimal-qms-rulebook) product repos.
@@ -28,29 +28,78 @@ Custom parts and assemblies share one number sequence per project. Prefix and pr
 codes are 3 capital letters. Project codes never start with a part family (`EC`, `HW`),
 so a number shows at a glance whether a part is off the shelf or custom.
 
-## OTS prefixes
+## Categories
 
-Prefixes are grouped in two families, `EC` electrical and `HW` hardware. The full list is
-in `categories.csv`:
+Every OTS part number starts with a category prefix. Prefixes are grouped in two families,
+`EC` electrical and `HW` hardware (`categories.csv`). The class column is the usual class of
+a part in the category; each part sets its own.
 
-- **EC:** `ECJ` connectors (J for jack), `ECW` wire, `ECP` power, `ECS` safety devices,
-  `ECM` modules and boards, `ECE` electronic components bought loose, `ECA` motors and
-  actuators, `ECF` fans and thermal, `ECX` other electrical.
-- **HW:** `HWB` screws and bolts, `HWN` nuts and inserts, `HWW` washers, `HWS` spacers and
-  standoffs, `HWM` motion (bearings, belts, pulleys, shafts), `HWP` plumbing, `HWA`
-  adhesives and sealants, `HWT` tape, `HWF` 3D-printer filament and resin, `HWX` other
-  hardware (extrusion, brackets).
+| Prefix | What goes in it | Usual class |
+|---|---|---|
+| `ECJ` | Connectors and headers | C |
+| `ECW` | Wire and cable (incl. heat shrink) | C |
+| `ECP` | Power supplies and converters | A |
+| `ECS` | Safety devices (fuses / breakers / interlocks / e-stops) | A |
+| `ECM` | Modules and ready-made boards (e.g. Raspberry Pi / sensor breakout boards) | B |
+| `ECE` | Electronic components bought loose (ICs / passives / diodes / transistors / LEDs / sensor chips) | C |
+| `ECA` | Motors and actuators | B |
+| `ECF` | Fans and thermal parts (heatsinks / pads) | C |
+| `ECX` | Other electrical (switches / relays / probes) | C |
+| `HWB` | Screws and bolts | C |
+| `HWN` | Nuts and inserts (heat-set / threaded) | C |
+| `HWW` | Washers | C |
+| `HWS` | Spacers and standoffs | C |
+| `HWM` | Motion (bearings / bushings / rails / belts / pulleys / shafts / lead screws / couplers) | C |
+| `HWP` | Plumbing: fittings / tubing / valves | C |
+| `HWA` | Adhesives and sealants (incl. liquid electrical tape / potting) | C |
+| `HWT` | Tape | C |
+| `HWF` | 3D-printer filament and resin | C |
+| `HWX` | Other hardware (extrusion / brackets / corner joints / sheet / solder) | C |
 
 Boards and breakouts (a Raspberry Pi, a sensor board) are `ECM`. Chips and passives on a
 custom PCB are not numbered here: the PCB is a custom assembly in the product repo, and
 its KiCad BOM keeps their MPN and LCSC numbers. Use `ECE` only for components bought loose.
 
+## Classes and "buy as"
+
+Each part answers two questions (minimalQMS SOP-002 section 6):
+
+**Class: what would a wrong or fake part cost?**
+
+| Class | Meaning | Examples | Bought from |
+|---|---|---|---|
+| **A** Critical | Safety: a wrong part can hurt someone or start a fire | Mains wiring, fuses, thermal cut-offs, power supplies | An approved supplier only. Keep its ratings, its certification mark and listing number (CSA, UL) and its datasheet; check the marking on receipt; no substitute without a change request |
+| **B** Key | A wrong part breaks the function or a measurement | Sensors, controllers, single-board computers, motors | An approved supplier, or shelf stock whose markings and tests prove it is the part |
+| **C** Standard | Low risk | Screws, inserts, cables, connectors, passives, adhesives, cable ties | Any supplier |
+
+A part used up while building (solder, flux, alcohol) is not on the BOM and has no class. A
+part left in the product takes the class of the job it does: a cable tie that holds a
+thermal protector in place is B.
+
+**Buy as (`match`): must it be this exact part?**
+
+- `mpn`, this exact part: its manufacturer part number or a listed alternate. A heat-set
+  insert is low risk but not interchangeable: its hole is drawn for one insert. Class A and B
+  parts are always `mpn`.
+- `spec`, any part to the description: the description is the specification. A microSD card
+  "16 GB or larger, A1 or better" may be any make.
+
 ## parts/CCC.csv (OTS)
 
 One file per prefix, like one tab per prefix in a workbook. Every file has the same columns:
 
-`pn, description, class, manufacturer, manufacturer_pn, supplier, supplier_pn, link,
-unit_price, pack_qty, currency, price_date, model, model_source, alternates, notes`
+`pn, description, class, match, manufacturer, manufacturer_pn, supplier, supplier_pn, link,
+pack_price, pack_qty, currency, price_date, model, model_source, alternates, notes`
+
+**No cell is blank.** Where a column has nothing to say, it holds one of four words, so a
+reader can tell "deliberately empty" from "missing", and `check.py` fails on a blank:
+
+| Word | Means | Used in |
+|---|---|---|
+| `none` | Nothing to say | `model`, `model_source`, `alternates`, `notes` |
+| `not given` | The supplier does not say | `manufacturer`, `manufacturer_pn` of a McMaster-Carr part |
+| `on request` | The price is not public (a quote); it is in the private library | `pack_price`, `currency`, `price_date` |
+| `not checked` | Not looked up yet: look it up at the next order | a price, a supplier number, a model source |
 
 OTS parts have no lifecycle: a part in the library is available to use.
 
@@ -79,30 +128,38 @@ one value each, plus the worked-out `pack price`; `model` and `model_source` sho
     The site builds its Thread / Type / Length filters from this, and `check.py` enforces it.
   - Everything else: `Sensor board, BME280 temperature/humidity/pressure, Qwiic` ·
     `Cable, Qwiic/STEMMA QT (JST SH 4-pin), 100 mm`.
-- `unit_price` is the price of **one piece**; `pack_qty` is how many pieces you buy at once
-  (`1` if sold singly). A pack of 100 screws for 6.98 USD is `unit_price=0.0698`,
-  `pack_qty=100`. The pack price is not stored: it is always `unit_price × pack_qty`.
-- `supplier_pn` is the supplier's own number. **McMaster-Carr parts leave `manufacturer` and
-  `manufacturer_pn` blank**: McMaster hides them, and `check.py` enforces this.
+- `pack_price` is what one orderable item costs, **as the supplier shows it**: a pack of 100
+  screws, a bottle, one board. `pack_qty` is how many pieces it holds (`1` if sold singly).
+  A pack of 100 screws for 6.98 USD is `pack_price=6.98`, `pack_qty=100`. The unit price is
+  worked out, never stored: `pack_price / pack_qty`. The site shows both, and adds
+  ", pack of 100" to the description.
+- A part **used as required** (threadlocker, glue, tape) has `pack_qty` `A/R`: it has no
+  pieces. Its unit price is **0**, so a bit of glue adds nothing to a BOM cost.
+  `requisition.py` still orders one when none is on hand. A product BOM line may also say
+  `A/R` as its quantity (e.g. cable ties used as needed): it is treated the same way.
+- `supplier_pn` is the supplier's own number. **McMaster-Carr parts have `manufacturer` and
+  `manufacturer_pn` `not given`**: McMaster hides them, and `check.py` enforces this.
 - `model`: the part's 3D model in CAD, so a part is modelled once and reused in every
-  product. Blank means no model yet.
+  product. The site shows `No model` for `none`.
   - `supplier`: the supplier's or manufacturer's own model (a McMaster-Carr STEP, Adafruit's
     CAD files).
   - `drawing`: built from the manufacturer's drawing, datasheet or board file.
   - `community`: someone else's model (e.g. GrabCAD).
-  - `ghost`: not modelled on purpose (a cable, an SD card). It is an empty design in CAD, so
-    the BOM read from the CAD is complete.
+  - `none`: no model, not made yet or not worth making (a cable, an SD card). An empty design
+    may still stand in for it in CAD, so the BOM read from the CAD is complete.
 - `model_source`: the web page the model or the drawing came from (for a McMaster-Carr STEP,
-  the product page). Needed for `supplier` and `drawing`; blank for `ghost`. The model file
+  the product page); `none` when there is no model. The model file
   itself is not kept here: suppliers' terms for passing their models on differ. A released
   product carries its off-the-shelf parts as solids inside its assembly STEP.
-  The site has a `3D model` filter (has a model, ghost, no model).
+  The site has a `3D model` filter (has a model, no model).
 - `alternates`: approved drop-in MPNs for the part, `<manufacturer> <MPN>` separated by `; `
-  (blank = none). A BOM line with `match: mpn` may be bought as its MPN or any of these. Adding
+  or `none`. A BOM line with `match: mpn` may be bought as its MPN or any of these. Adding
   one is a design change: the approver decides it is a drop-in (minimalQMS SOP-002 section 4).
-- `notes`: only what a buyer needs that has no column (an alternate source, a certification,
-  "insulating"), one sentence under 120 characters. Never prices, dates, part numbers that
-  already have a column, or project decisions (those live in the product repo).
+- `notes`: **usually `none`.** Only what anyone buying the part needs and no column holds:
+  an option to choose when ordering ("choose the 8 mm shaft"), a rating or safety fact, why
+  it is obsolete. One sentence under 120 characters. **This is a public library**: never
+  stock on hand, where the lab bought it, which project uses it, stock problems at one
+  supplier, or prices and dates. Those belong in the product repo or the private library.
   `check.py` rejects long notes and notes with prices or dates.
 
 ## Private parts
@@ -117,9 +174,9 @@ the prefixes in this repo's `categories.csv`.
   Their numbers start at 5001 (`HWB-5001`); public numbers stay below 5000, so the two never
   collide. `python tools/new_pn.py CCC "description" --private` allocates one.
 - **Prices that are not public** (a quote, an institutional discount): the part stays public
-  with `unit_price` and `price_date` blank and notes starting `Price on request: request a
-  quote from the supplier`. The real price is a **price row** in the private library: the
-  same public PN, only `pn`, the price columns (`unit_price`, `pack_qty`, `currency`,
+  with `pack_price`, `currency` and `price_date` `on request` and notes starting `Price on
+  request: request a quote from the supplier`. The real price is a **price row** in the private library: the
+  same public PN, only `pn`, the price columns (`pack_price`, `pack_qty`, `currency`,
   `price_date`) and `notes` naming where the price came from (e.g. `Airtable req 4243`), so
   anyone in the organization can find the quote. The tools use the private price over the
   public row.
@@ -146,9 +203,9 @@ link, unit_price, currency, price_date, notes`
 
 - `make`: `print`, `machine`, `fab` (made by an outside fabricator), `assemble`, …
 - `source`: where the design lives, e.g. `Fusion: Housing lid v12` or a KiCad path.
-- The purchasing columns match the OTS file (without `pack_qty`: a custom part is ordered
-  one piece per item), so custom parts bought from a fabricator (e.g. a PCB) appear on the
-  same upload files.
+- The purchasing columns match the OTS file, except that a custom part has `unit_price`
+  (it is ordered one piece per item, so there is no pack), so custom parts bought from a
+  fabricator (e.g. a PCB) appear on the same upload files.
 
 When generating an order, anything with a `supplier` is ordered as one item, even if it
 has its own BOM (e.g. a PCB ordered already assembled). Assemblies without a supplier are
@@ -160,9 +217,9 @@ Standard-library Python. Run from the repo root.
 
 ```bash
 # OTS part (prints the new PN)
-python tools/new_pn.py ECE "365 nm UV LED, 3535" class=A \
+python tools/new_pn.py ECE "365 nm UV LED, 3535" class=B \
     manufacturer=Lumileds manufacturer_pn=L1F3-U365200014000 supplier=Mouser \
-    supplier_pn=997-L1F3U36520001400 link=https://www.mouser.com/... unit_price=4.12 currency=CAD
+    supplier_pn=997-L1F3U36520001400 link=https://www.mouser.com/... pack_price=4.12 currency=CAD
 
 # custom part or assembly, written to the product repo's 03_build_package/parts.csv
 python tools/new_pn.py PRX "Housing lid" --repo ../photo-reactor make=print "source=Fusion: Housing lid v12"
